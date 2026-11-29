@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../asset/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -367,6 +367,8 @@
       
         
           
+        
+      
         
       
         
@@ -1823,33 +1825,33 @@
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vinagent.agent.agent</span><span class="w"> </span><span class="kn">import</span> <span class="n">Agent</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span><span class="p">,</span> <span class="n">find_dotenv</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="n">find_dotenv</span><span class="p">(</span><span class="s1">&#39;.env&#39;</span><span class="p">))</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="n">find_dotenv</span><span class="p">(</span><span class="s1">'.env'</span><span class="p">))</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="n">llm</span> <span class="o">=</span> <span class="n">ChatGroq</span><span class="p">(</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;meta-llama/llama-4-scout-17b-16e-instruct&quot;</span><span class="p">,</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"meta-llama/llama-4-scout-17b-16e-instruct"</span><span class="p">,</span>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">)</span>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="n">paper_agent</span> <span class="o">=</span> <span class="n">Agent</span><span class="p">(</span>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">description</span><span class="o">=</span><span class="s2">&quot;You are an academic research assistant specialized in finding and analyzing papers from arXiv.&quot;</span><span class="p">,</span>
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="n">description</span><span class="o">=</span><span class="s2">"You are an academic research assistant specialized in finding and analyzing papers from arXiv."</span><span class="p">,</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="n">llm</span><span class="o">=</span><span class="n">llm</span><span class="p">,</span>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">skills</span><span class="o">=</span><span class="p">[</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="s2">&quot;Search academic papers by topic and keywords&quot;</span><span class="p">,</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="s2">&quot;Extract detailed paper information using arXiv IDs&quot;</span><span class="p">,</span> 
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="s2">&quot;Analyze and compare research approaches&quot;</span><span class="p">,</span>
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="s2">&quot;Create literature reviews and summaries&quot;</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>        <span class="s2">"Search academic papers by topic and keywords"</span><span class="p">,</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>        <span class="s2">"Extract detailed paper information using arXiv IDs"</span><span class="p">,</span> 
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>        <span class="s2">"Analyze and compare research approaches"</span><span class="p">,</span>
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>        <span class="s2">"Create literature reviews and summaries"</span>
 </span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="p">],</span>
 </span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span>
-</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="s1">&#39;vinagent.tools.paper_research_tools&#39;</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>        <span class="s1">'vinagent.tools.paper_research_tools'</span>
 </span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>    <span class="p">],</span>
-</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">tools_path</span><span class="o">=</span><span class="s1">&#39;templates/tools.json&#39;</span><span class="p">,</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>    <span class="n">tools_path</span><span class="o">=</span><span class="s1">'templates/tools.json'</span><span class="p">,</span>
 </span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>    <span class="n">is_reset_tools</span><span class="o">=</span><span class="kc">True</span>
 </span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a><span class="p">)</span>
-</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
-</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Paper Research Agent initialized&quot;</span><span class="p">)</span>
+</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Paper Research Agent initialized"</span><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code>INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+<div class="language-text highlight"><pre><span></span><code>INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.register.tool:Registered paper_research:
-{&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;str&#39;, &#39;max_results&#39;: 5}, &#39;return&#39;: &#39;Dict[str, Any]&#39;, &#39;docstring&#39;: &#39;Search for academic papers on arXiv and return paper information.&#39;, &#39;dependencies&#39;: [&#39;arxiv&#39;, &#39;typing&#39;], &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;tool_call_id&#39;: &#39;tool_4efcb2c4-8b01-4949-930c-0185cd81d483&#39;}
+{'tool_name': 'paper_research', 'arguments': {'topic': 'str', 'max_results': 5}, 'return': 'Dict[str, Any]', 'docstring': 'Search for academic papers on arXiv and return paper information.', 'dependencies': ['arxiv', 'typing'], 'module_path': 'vinagent.tools.paper_research_tools', 'tool_type': 'module', 'tool_call_id': 'tool_4efcb2c4-8b01-4949-930c-0185cd81d483'}
 INFO:vinagent.register.tool:Completed registration for module vinagent.tools.paper_research_tools
 
 
@@ -1857,34 +1859,34 @@ INFO:vinagent.register.tool:Completed registration for module vinagent.tools.pap
 Paper Research Agent initialized
 </code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Test the unified paper research tool that returns both IDs and info</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">test_response</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s2">Search for 2 papers about &#39;machine learning&#39; using the paper research tool.</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">test_response</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s2">Search for 2 papers about 'machine learning' using the paper research tool.</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s2">The tool will return both paper IDs and detailed information in one call.</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Unified Paper Research Tool Result:&quot;</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s2">"""</span><span class="p">)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Unified Paper Research Tool Result:"</span><span class="p">)</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="nb">print</span><span class="p">(</span><span class="n">test_response</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;machine learning&#39;, &#39;max_results&#39;: 2}}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'module_path': 'vinagent.tools.paper_research_tools', 'arguments': {'topic': 'machine learning', 'max_results': 2}}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=machine+learning&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 421560 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;machine learning&#39;, &#39;max_results&#39;: 2})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'machine learning', 'max_results': 2})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
 --------------------------------------------------
 Unified Paper Research Tool Result:
-Two papers about &#39;machine learning&#39; were found.
+Two papers about 'machine learning' were found.
 
-The first paper is titled &quot;Lecture Notes: Optimization for Machine Learning&quot; with the paper ID &#39;1909.03550v1&#39;. It was published on 2019-09-08 and written by Elad Hazan. The summary of this paper is about lecture notes on optimization for machine learning, derived from a course at Princeton University and tutorials given in MLSS, Buenos Aires, as well as Simons Foundation, Berkeley.
+The first paper is titled "Lecture Notes: Optimization for Machine Learning" with the paper ID '1909.03550v1'. It was published on 2019-09-08 and written by Elad Hazan. The summary of this paper is about lecture notes on optimization for machine learning, derived from a course at Princeton University and tutorials given in MLSS, Buenos Aires, as well as Simons Foundation, Berkeley.
 
-The second paper is titled &quot;An Optimal Control View of Adversarial Machine Learning&quot; with the paper ID &#39;1811.04422v1&#39;. It was published on 2018-11-11 and written by Xiaojin Zhu. The summary of this paper is about an optimal control view of adversarial machine learning, where the dynamical system is the machine learner, the input are adversarial actions, and the control costs are defined by the adversary&#39;s goals to do harm and be hard to detect.
+The second paper is titled "An Optimal Control View of Adversarial Machine Learning" with the paper ID '1811.04422v1'. It was published on 2018-11-11 and written by Xiaojin Zhu. The summary of this paper is about an optimal control view of adversarial machine learning, where the dynamical system is the machine learner, the input are adversarial actions, and the control costs are defined by the adversary's goals to do harm and be hard to detect.
 
 You can access the papers at http://arxiv.org/pdf/1909.03550v1 and http://arxiv.org/pdf/1811.04422v1 respectively.
 </code></pre></div>
@@ -1893,26 +1895,26 @@ You can access the papers at http://arxiv.org/pdf/1909.03550v1 and http://arxiv.
 <p>If you are a graduate student, who is starting a thesis on transformer architectures and needs to quickly identify recent, relevant papers to understand the state of the field. They lack the time to manually sift through thousands of arXiv papers.</p>
 <p>This use case involves querying <code>arXiv</code> for papers on a specific topic, retrieving metadata (e.g., titles, authors, summaries), and summarizing key findings. The agent uses the <code>paper_research</code> tool to fetch results and generates a concise summary, saving the researcher hours of manual work.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Search for transformer papers - tool returns both IDs and detailed info</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">transformer_search</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">Search for 3 papers on &#39;transformer architecture&#39;. </span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">transformer_search</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">Search for 3 papers on 'transformer architecture'. </span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s2">The tool returns complete information including paper IDs, titles, authors, summaries, and publication dates.</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s2">Please summarize the key findings from these papers.</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Transformer Architecture Papers:&quot;</span><span class="p">)</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">"""</span><span class="p">)</span>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Transformer Architecture Papers:"</span><span class="p">)</span>
+</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nb">print</span><span class="p">(</span><span class="n">transformer_search</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;transformer architecture&#39;, &#39;max_results&#39;: 3}, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'arguments': {'topic': 'transformer architecture', 'max_results': 3}, 'module_path': 'vinagent.tools.paper_research_tools'}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=transformer+architecture&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 245170 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;transformer architecture&#39;, &#39;max_results&#39;: 3})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'transformer architecture', 'max_results': 3})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
@@ -1940,49 +1942,49 @@ These papers contribute to the advancement of transformer architectures, focusin
 <p>A researcher is preparing a conference presentation and wants to dive deep into the seminal “Attention Is All You Need” paper and its recent derivatives to discuss advancements in attention mechanisms.</p>
 <p>This use case focuses on extracting detailed information from specific papers using their arXiv IDs. The agent retrieves comprehensive metadata and analyzes the content to highlight key contributions, recent improvements, and applications across domains.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Search papers about attention mechanisms to get comprehensive info</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">attention_papers</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="s2">Search for papers about &#39;attention mechanism transformer&#39; and focus on:</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="s2">1. The seminal &quot;Attention Is All You Need&quot; paper if found</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">attention_papers</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="s2">Search for papers about 'attention mechanism transformer' and focus on:</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="s2">1. The seminal "Attention Is All You Need" paper if found</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="s2">2. Recent improvements to attention mechanisms</span>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="s2">3. Applications of attention in different domains</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="s2">"""</span><span class="p">)</span>
 </span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Attention Mechanism Papers:&quot;</span><span class="p">)</span>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Attention Mechanism Papers:"</span><span class="p">)</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 </span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">attention_papers</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;attention mechanism transformer&#39;, &#39;max_results&#39;: 5}, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'arguments': {'topic': 'attention mechanism transformer', 'max_results': 5}, 'module_path': 'vinagent.tools.paper_research_tools'}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=attention+mechanism+transformer&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 472692 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;attention mechanism transformer&#39;, &#39;max_results&#39;: 5})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'attention mechanism transformer', 'max_results': 5})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
 Attention Mechanism Papers:
 --------------------------------------------------
-Based on the search results, here&#39;s a report addressing the given question:
+Based on the search results, here's a report addressing the given question:
 
-### Seminal &quot;Attention Is All You Need&quot; Paper
+### Seminal "Attention Is All You Need" Paper
 
-The seminal paper &quot;Attention Is All You Need&quot; is not directly found in the search results. However, the results provide insights into various attention mechanisms and their applications.
+The seminal paper "Attention Is All You Need" is not directly found in the search results. However, the results provide insights into various attention mechanisms and their applications.
 
 ### Recent Improvements to Attention Mechanisms
 
-1. **Generalized Probabilistic Attention Mechanism (GPAM)**: The paper &quot;Generalized Probabilistic Attention Mechanism in Transformers&quot; (arXiv ID: 2410.15578v1) introduces a novel class of attention mechanisms, GPAM, which addresses issues like rank-collapse and gradient vanishing in conventional attention mechanisms.
-2. **Adaptive Sparse and Monotonic Attention**: &quot;Adaptive Sparse and Monotonic Attention for Transformer-based Automatic Speech Recognition&quot; (arXiv ID: 2209.15176v1) integrates sparse attention and monotonic attention into Transformer-based ASR, improving the attention mechanism in speech recognition tasks.
-3. **Continuous-Time Attention**: &quot;Continuous-Time Attention: PDE-Guided Mechanisms for Long-Sequence Transformers&quot; (arXiv ID: 2505.20666v1) proposes a novel framework that infuses partial differential equations (PDEs) into the Transformer&#39;s attention mechanism, addressing challenges with extremely long input sequences.
+1. **Generalized Probabilistic Attention Mechanism (GPAM)**: The paper "Generalized Probabilistic Attention Mechanism in Transformers" (arXiv ID: 2410.15578v1) introduces a novel class of attention mechanisms, GPAM, which addresses issues like rank-collapse and gradient vanishing in conventional attention mechanisms.
+2. **Adaptive Sparse and Monotonic Attention**: "Adaptive Sparse and Monotonic Attention for Transformer-based Automatic Speech Recognition" (arXiv ID: 2209.15176v1) integrates sparse attention and monotonic attention into Transformer-based ASR, improving the attention mechanism in speech recognition tasks.
+3. **Continuous-Time Attention**: "Continuous-Time Attention: PDE-Guided Mechanisms for Long-Sequence Transformers" (arXiv ID: 2505.20666v1) proposes a novel framework that infuses partial differential equations (PDEs) into the Transformer's attention mechanism, addressing challenges with extremely long input sequences.
 
 ### Applications of Attention in Different Domains
 
-1. **Vision Transformers**: &quot;Self-attention in Vision Transformers Performs Perceptual Grouping, Not Attention&quot; (arXiv ID: 2303.01542v1) studies the role of attention mechanisms in vision transformers, finding that they perform similarity grouping rather than attention.
-2. **Automatic Speech Recognition**: &quot;Adaptive Sparse and Monotonic Attention for Transformer-based Automatic Speech Recognition&quot; (arXiv ID: 2209.15176v1) applies attention mechanisms to improve Transformer-based ASR.
-3. **Compact Self-Attention for Vision Transformers**: &quot;Armour: Generalizable Compact Self-Attention for Vision Transformers&quot; (arXiv ID: 2108.01778v1) introduces a compact self-attention mechanism for vision transformers, enhancing efficiency and accuracy.
+1. **Vision Transformers**: "Self-attention in Vision Transformers Performs Perceptual Grouping, Not Attention" (arXiv ID: 2303.01542v1) studies the role of attention mechanisms in vision transformers, finding that they perform similarity grouping rather than attention.
+2. **Automatic Speech Recognition**: "Adaptive Sparse and Monotonic Attention for Transformer-based Automatic Speech Recognition" (arXiv ID: 2209.15176v1) applies attention mechanisms to improve Transformer-based ASR.
+3. **Compact Self-Attention for Vision Transformers**: "Armour: Generalizable Compact Self-Attention for Vision Transformers" (arXiv ID: 2108.01778v1) introduces a compact self-attention mechanism for vision transformers, enhancing efficiency and accuracy.
 
 These papers represent recent advancements and applications of attention mechanisms in various domains, including natural language processing, computer vision, and speech recognition.
 </code></pre></div>
@@ -1991,28 +1993,28 @@ These papers represent recent advancements and applications of attention mechani
 <p>A professor is designing a course module on reinforcement learning and needs to compare different approaches, such as Deep Q-Learning and Double Q-Learning, to teach students about their strengths and limitations.</p>
 <p>This use case involves searching for papers on a specific domain, comparing methodologies, performance metrics, and advantages/limitations. The agent synthesizes information from multiple papers to provide a structured comparison.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Compare reinforcement learning approaches</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">rl_comparison</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s2">Search for papers on &#39;reinforcement learning&#39; and &#39;deep Q-learning&#39;. </span>
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">rl_comparison</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="s2">Search for papers on 'reinforcement learning' and 'deep Q-learning'. </span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="s2">Compare the approaches and identify:</span>
 </span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="s2">1. Different methodologies used</span>
 </span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="s2">2. Performance metrics</span>
 </span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="s2">3. Advantages and limitations of each approach</span>
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
+</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="s2">"""</span><span class="p">)</span>
 </span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Reinforcement Learning Comparison:&quot;</span><span class="p">)</span>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Reinforcement Learning Comparison:"</span><span class="p">)</span>
+</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 </span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">rl_comparison</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;reinforcement learning deep Q-learning&#39;, &#39;max_results&#39;: 10}, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'arguments': {'topic': 'reinforcement learning deep Q-learning', 'max_results': 10}, 'module_path': 'vinagent.tools.paper_research_tools'}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=reinforcement+learning+deep+Q-learning&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 448206 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;reinforcement learning deep Q-learning&#39;, &#39;max_results&#39;: 10})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'reinforcement learning deep Q-learning', 'max_results': 10})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
@@ -2026,15 +2028,15 @@ Reinforcement learning (RL) is a subfield of machine learning that focuses on tr
 
 ### Methodologies
 
-1. **Double Q-Learning:** This approach, used in papers such as &quot;Double Q-learning for Value-based Deep Reinforcement Learning, Revisited&quot; (arXiv ID: 2507.00275v1) and &quot;Decorrelated Double Q-learning&quot; (arXiv ID: 2006.06956v1), aims to reduce overestimation of Q-values by training two Q-functions and using both to de-correlate action-selection and action-evaluation in bootstrap targets.
-2. **Deep Q-Networks (DQN):** This foundational approach, used in papers such as &quot;Human-level control through deep reinforcement learning&quot; (arXiv ID: 1312.5602) and &quot;Rainbow: Combining Improvements in Deep Reinforcement Learning&quot; (arXiv ID: 1806.00568), uses a deep neural network to approximate the Q-function and has been widely used in various applications.
-3. **Dueling Networks:** This approach, used in papers such as &quot;Expert Q-learning: Deep Reinforcement Learning with Coarse State Values from Offline Expert Examples&quot; (arXiv ID: 2106.14642v5), separates the estimation of value and advantage functions, which can improve learning stability.
-4. **Prioritized Experience Replay:** This technique, used in papers such as &quot;Rainbow: Combining Improvements in Deep Reinforcement Learning&quot; (arXiv ID: 1806.00568), prioritizes experiences based on their importance, which can improve learning efficiency.
+1. **Double Q-Learning:** This approach, used in papers such as "Double Q-learning for Value-based Deep Reinforcement Learning, Revisited" (arXiv ID: 2507.00275v1) and "Decorrelated Double Q-learning" (arXiv ID: 2006.06956v1), aims to reduce overestimation of Q-values by training two Q-functions and using both to de-correlate action-selection and action-evaluation in bootstrap targets.
+2. **Deep Q-Networks (DQN):** This foundational approach, used in papers such as "Human-level control through deep reinforcement learning" (arXiv ID: 1312.5602) and "Rainbow: Combining Improvements in Deep Reinforcement Learning" (arXiv ID: 1806.00568), uses a deep neural network to approximate the Q-function and has been widely used in various applications.
+3. **Dueling Networks:** This approach, used in papers such as "Expert Q-learning: Deep Reinforcement Learning with Coarse State Values from Offline Expert Examples" (arXiv ID: 2106.14642v5), separates the estimation of value and advantage functions, which can improve learning stability.
+4. **Prioritized Experience Replay:** This technique, used in papers such as "Rainbow: Combining Improvements in Deep Reinforcement Learning" (arXiv ID: 1806.00568), prioritizes experiences based on their importance, which can improve learning efficiency.
 
 ### Performance Metrics
 
-1. **Atari Games:** Many papers, such as &quot;Deep Reinforcement Learning with Double Q-Learning&quot; (arXiv ID: 1509.06461) and &quot;Rainbow: Combining Improvements in Deep Reinforcement Learning&quot; (arXiv ID: 1806.00568), evaluate their performance on Atari2600 games, which provide a standard benchmark for RL algorithms.
-2. **Continuous Control Tasks:** Some papers, such as &quot;Decorrelated Double Q-learning&quot; (arXiv ID: 2006.06956v1) and &quot;A Deep Reinforcement Learning Approach to Learn Transferable Policies&quot; (arXiv ID: 1805.10209), evaluate their performance on robotic control tasks, which require learning complex control policies.
+1. **Atari Games:** Many papers, such as "Deep Reinforcement Learning with Double Q-Learning" (arXiv ID: 1509.06461) and "Rainbow: Combining Improvements in Deep Reinforcement Learning" (arXiv ID: 1806.00568), evaluate their performance on Atari2600 games, which provide a standard benchmark for RL algorithms.
+2. **Continuous Control Tasks:** Some papers, such as "Decorrelated Double Q-learning" (arXiv ID: 2006.06956v1) and "A Deep Reinforcement Learning Approach to Learn Transferable Policies" (arXiv ID: 1805.10209), evaluate their performance on robotic control tasks, which require learning complex control policies.
 
 ### Advantages and Limitations
 
@@ -2052,28 +2054,28 @@ Reinforcement learning and deep Q-learning have made significant progress in rec
 <p>A postdoctoral researcher is writing a grant proposal on computer vision and object detection and needs a comprehensive literature review to justify the novelty of their work.</p>
 <p>This use case requires the agent to find key papers, organize them chronologically, summarize developments, and identify trends. The agent ensures the review is structured and covers significant advancements in the field.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Generate literature review for computer vision</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">cv_review</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s2">Create a literature review for &#39;computer vision&#39; and &#39;object detection&#39;:</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">cv_review</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="s2">Create a literature review for 'computer vision' and 'object detection':</span>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="s2">1. Find 5-6 important papers</span>
 </span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="s2">2. Organize them chronologically</span>
 </span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="s2">3. Summarize key developments</span>
 </span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="s2">4. Identify research trends</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="s2">"""</span><span class="p">)</span>
 </span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Computer Vision Literature Review:&quot;</span><span class="p">)</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Computer Vision Literature Review:"</span><span class="p">)</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 </span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a><span class="nb">print</span><span class="p">(</span><span class="n">cv_review</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;computer vision object detection&#39;, &#39;max_results&#39;: 6}, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'arguments': {'topic': 'computer vision object detection', 'max_results': 6}, 'module_path': 'vinagent.tools.paper_research_tools'}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=computer+vision+object+detection&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 952433 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;computer vision object detection&#39;, &#39;max_results&#39;: 6})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'computer vision object detection', 'max_results': 6})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
@@ -2139,27 +2141,27 @@ This literature review highlights the significant progress made in computer visi
 <p>A data scientist at a tech company is exploring interdisciplinary applications combining NLP and computer vision for a new product feature, such as automated image captioning or visual question answering.</p>
 <p>This use case involves searching for papers that bridge multiple domains, comparing approaches, and listing applications. The agent identifies interdisciplinary papers and synthesizes their contributions to highlight practical use cases.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Research across multiple domains</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">multi_domain</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">&quot;&quot;&quot;</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="s2">Search papers that combine &#39;natural language processing&#39; and &#39;computer vision&#39;:</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">multi_domain</span> <span class="o">=</span> <span class="n">paper_agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="s2">"""</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="s2">Search papers that combine 'natural language processing' and 'computer vision':</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="s2">1. Identify interdisciplinary papers</span>
 </span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="s2">2. Compare approaches that use both NLP and CV</span>
 </span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="s2">3. List applications and use cases</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s2">&quot;&quot;&quot;</span><span class="p">)</span>
+</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="s2">"""</span><span class="p">)</span>
 </span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Multi-domain Research:&quot;</span><span class="p">)</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">&quot;-&quot;</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
+</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"Multi-domain Research:"</span><span class="p">)</span>
+</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span> <span class="o">*</span> <span class="mi">50</span><span class="p">)</span>
 </span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">multi_domain</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;paper_research&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;module_path&#39;: &#39;vinagent.tools.paper_research_tools&#39;, &#39;arguments&#39;: {&#39;topic&#39;: &#39;natural language processing AND computer vision&#39;, &#39;max_results&#39;: 5}}
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'paper_research', 'tool_type': 'module', 'module_path': 'vinagent.tools.paper_research_tools', 'arguments': {'topic': 'natural language processing AND computer vision', 'max_results': 5}}
 INFO:arxiv:Requesting page (first: True, try: 0): https://export.arxiv.org/api/query?search_query=natural+language+processing+AND+computer+vision&amp;id_list=&amp;sortBy=relevance&amp;sortOrder=descending&amp;start=0&amp;max_results=100
 INFO:arxiv:Got first page: 100 of 166559 total results
-INFO:vinagent.register.tool:Completed executing module tool paper_research({&#39;topic&#39;: &#39;natural language processing AND computer vision&#39;, &#39;max_results&#39;: 5})
+INFO:vinagent.register.tool:Completed executing module tool paper_research({'topic': 'natural language processing AND computer vision', 'max_results': 5})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions &quot;HTTP/1.1 200 OK&quot;
+INFO:httpx:HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
 
@@ -2167,13 +2169,13 @@ Multi-domain Research:
 --------------------------------------------------
 ## Interdisciplinary Papers
 
-Based on the search results from the &quot;paper_research&quot; tool, here are the interdisciplinary papers that combine &#39;natural language processing&#39; and &#39;computer vision&#39;:
+Based on the search results from the "paper_research" tool, here are the interdisciplinary papers that combine 'natural language processing' and 'computer vision':
 
 1. **Attributes as Semantic Units between Natural Language and Visual Recognition** ([arXiv:1604.03249v1](http://arxiv.org/pdf/1604.03249v1))
    - **Summary**: This paper discusses how attributes allow exchanging information between NLP and CV, enabling interaction on a semantic level. It covers using knowledge mined from language resources for recognizing novel visual categories, generating sentence descriptions about images and video, grounding natural language in visual content, and answering natural language questions about images.
 
 2. **Vision and Language: from Visual Perception to Content Creation** ([arXiv:1912.11872v1](http://arxiv.org/pdf/1912.11872v1))
-   - **Summary**: This paper reviews recent advances in &quot;vision to language&quot; and &quot;language to vision.&quot; It discusses tasks like image/video captioning, visual question answering, visual dialog, and language navigation. The paper also elaborates on the real-world deployment and services of vision and language.
+   - **Summary**: This paper reviews recent advances in "vision to language" and "language to vision." It discusses tasks like image/video captioning, visual question answering, visual dialog, and language navigation. The paper also elaborates on the real-world deployment and services of vision and language.
 
 3. **Vision Language Transformers: A Survey** ([arXiv:2307.03254v1](http://arxiv.org/pdf/2307.03254v1))
    - **Summary**: This survey provides a broad synthesis of research on vision language transformer models. It discusses their strengths, limitations, and open questions, highlighting their potential to advance tasks that require both vision and language.
@@ -2305,10 +2307,10 @@ These papers and approaches highlight the growing interest in combining NLP and 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

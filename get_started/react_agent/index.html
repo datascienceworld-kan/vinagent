@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../asset/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -367,6 +367,8 @@
       
         
           
+        
+      
         
       
         
@@ -1413,6 +1415,105 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_6" id="__nav_1_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skill Generator
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agent Skill Generator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agentskill_generator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto Generate a new AgentSkill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1797,8 +1898,8 @@
 </span></code></pre></div>
 <p>Set environment varibles inside <code>.env</code> including <code>TOGETHER_API_KEY</code> to use llm models at <a href="https://api.together.ai/signin">togetherai</a> site and <code>TAVILY_API_KEY</code> to use tavily websearch tool at <a href="https://app.tavily.com/home">tavily</a> site:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="o">%%</span><span class="n">writefile</span> <span class="o">.</span><span class="n">env</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">TOGETHER_API_KEY</span><span class="o">=</span><span class="s2">&quot;Your together API key&quot;</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">TAVILY_API_KEY</span><span class="o">=</span><span class="s2">&quot;Your Tavily API key&quot;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">TOGETHER_API_KEY</span><span class="o">=</span><span class="s2">"Your together API key"</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">TAVILY_API_KEY</span><span class="o">=</span><span class="s2">"Your Tavily API key"</span>
 </span></code></pre></div>
 <h2 id="create-an-react-agent">Create an ReAct Agent<a class="headerlink" href="#create-an-react-agent" title="Permanent link">&para;</a></h2>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_together</span><span class="w"> </span><span class="kn">import</span> <span class="n">ChatTogether</span> 
@@ -1807,120 +1908,120 @@
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">load_dotenv</span><span class="p">()</span>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">llm</span> <span class="o">=</span> <span class="n">ChatTogether</span><span class="p">(</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;meta-llama/Llama-3.3-70B-Instruct-Turbo-Free&quot;</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"meta-llama/Llama-3.3-70B-Instruct-Turbo-Free"</span>
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="p">)</span>
 </span></code></pre></div>
 <p>To demonstrate the efficient of ReAct Agent, let's assume we need to compute two dog weights average is <code>Husky</code> and <code>Bulldog</code>.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="o">%%</span><span class="n">writefile</span> <span class="n">vinagent</span><span class="o">/</span><span class="n">tools</span><span class="o">/</span><span class="n">average_dogs</span><span class="o">.</span><span class="n">py</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="k">def</span><span class="w"> </span><span class="nf">weight_of_bulldog</span><span class="p">():</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The weight of a bulldog&quot;&quot;&quot;</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="sd">"""The weight of a bulldog"""</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>    <span class="k">return</span> <span class="mi">25</span>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">weight_of_husky</span><span class="p">():</span>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The weight of a husky&quot;&quot;&quot;</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="sd">"""The weight of a husky"""</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="k">return</span> <span class="mi">20</span>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">average_weight_of_two_dogs</span><span class="p">(</span><span class="n">weight1</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">weight2</span><span class="p">:</span> <span class="nb">float</span><span class="p">):</span>
-</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The average weight of two dogs&quot;&quot;&quot;</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="sd">"""The average weight of two dogs"""</span>
 </span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="k">return</span> <span class="p">(</span><span class="n">weight1</span> <span class="o">+</span> <span class="n">weight2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 </span></code></pre></div>
 <p>Let's initialize the ReAct Agent and pass in the tools and the description of the agent.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">agent</span> <span class="o">=</span> <span class="n">ReactAgent</span><span class="p">(</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">decription</span><span class="o">=</span><span class="s2">&quot;You are a helpful assistant.&quot;</span><span class="p">,</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;Search on internet&quot;</span><span class="p">],</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>    <span class="n">decription</span><span class="o">=</span><span class="s2">"You are a helpful assistant."</span><span class="p">,</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">skills</span><span class="o">=</span><span class="p">[</span><span class="s2">"Search on internet"</span><span class="p">],</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">tools</span><span class="o">=</span><span class="p">[</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="s1">&#39;vinagent.tools.average_dogs&#39;</span><span class="p">,</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="s1">&#39;vinagent.tools.websearch_tools&#39;</span>
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>        <span class="s1">'vinagent.tools.average_dogs'</span><span class="p">,</span>
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>        <span class="s1">'vinagent.tools.websearch_tools'</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="p">],</span>
 </span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">num_buffered_messages</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">llm</span><span class="o">=</span><span class="n">llm</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.register.tool:Registered weight_of_bulldog:
-{&#39;tool_name&#39;: &#39;weight_of_bulldog&#39;, &#39;arguments&#39;: {}, &#39;return&#39;: &#39;25&#39;, &#39;docstring&#39;: &#39;The weight of a bulldog&#39;, &#39;dependencies&#39;: [], &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;tool_call_id&#39;: &#39;tool_154b5559-0e7e-436b-9f9e-741df44e8416&#39;}
+{'tool_name': 'weight_of_bulldog', 'arguments': {}, 'return': '25', 'docstring': 'The weight of a bulldog', 'dependencies': [], 'module_path': 'vinagent.tools.average_dogs', 'tool_type': 'module', 'tool_call_id': 'tool_154b5559-0e7e-436b-9f9e-741df44e8416'}
 INFO:vinagent.register.tool:Registered weight_of_husky:
-{&#39;tool_name&#39;: &#39;weight_of_husky&#39;, &#39;arguments&#39;: {}, &#39;return&#39;: &#39;20&#39;, &#39;docstring&#39;: &#39;The weight of a husky&#39;, &#39;dependencies&#39;: [], &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;tool_call_id&#39;: &#39;tool_b4804fad-30cd-4a62-a019-869c70bd86ab&#39;}
+{'tool_name': 'weight_of_husky', 'arguments': {}, 'return': '20', 'docstring': 'The weight of a husky', 'dependencies': [], 'module_path': 'vinagent.tools.average_dogs', 'tool_type': 'module', 'tool_call_id': 'tool_b4804fad-30cd-4a62-a019-869c70bd86ab'}
 INFO:vinagent.register.tool:Registered average_weight_of_two_dogs:
-{&#39;tool_name&#39;: &#39;average_weight_of_two_dogs&#39;, &#39;arguments&#39;: {&#39;weight1&#39;: 0.0, &#39;weight2&#39;: 0.0}, &#39;return&#39;: &#39;None&#39;, &#39;docstring&#39;: &#39;The average weight of two dogs&#39;, &#39;dependencies&#39;: [], &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;tool_call_id&#39;: &#39;tool_b77b87ff-1fef-4ee1-8a62-ebbde8dcfc00&#39;}
+{'tool_name': 'average_weight_of_two_dogs', 'arguments': {'weight1': 0.0, 'weight2': 0.0}, 'return': 'None', 'docstring': 'The average weight of two dogs', 'dependencies': [], 'module_path': 'vinagent.tools.average_dogs', 'tool_type': 'module', 'tool_call_id': 'tool_b77b87ff-1fef-4ee1-8a62-ebbde8dcfc00'}
 INFO:vinagent.register.tool:Completed registration for module vinagent.tools.average_dogs
 INFO:vinagent.register.tool:Registered search_api:
-{&#39;tool_name&#39;: &#39;search_api&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;{}&#39;}, &#39;return&#39;: &#39;Any&#39;, &#39;docstring&#39;: &#39;Search for an answer from a query string\n    Args:\n        query (dict[str, str]):  The input query to search\n    Returns:\n        The answer from search query&#39;, &#39;dependencies&#39;: [&#39;os&#39;, &#39;dotenv&#39;, &#39;tavily&#39;, &#39;dataclasses&#39;, &#39;typing&#39;], &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;tool_call_id&#39;: &#39;tool_2ec9aaa3-8585-4aec-b5f2-f86335c1f99a&#39;}
+{'tool_name': 'search_api', 'arguments': {'query': '{}'}, 'return': 'Any', 'docstring': 'Search for an answer from a query string\n    Args:\n        query (dict[str, str]):  The input query to search\n    Returns:\n        The answer from search query', 'dependencies': ['os', 'dotenv', 'tavily', 'dataclasses', 'typing'], 'module_path': 'vinagent.tools.websearch_tools', 'tool_type': 'module', 'tool_call_id': 'tool_2ec9aaa3-8585-4aec-b5f2-f86335c1f99a'}
 INFO:vinagent.register.tool:Completed registration for module vinagent.tools.websearch_tools
 </code></pre></div>
 <p>Let's ask the average weight of two dogs.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">&quot;What is the average weight of two dogs Husky and Bulldog?&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">"What is the average weight of two dogs Husky and Bulldog?"</span><span class="p">)</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">answer</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;weight_of_husky&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'weight_of_husky', 'tool_type': 'module', 'arguments': {}, 'module_path': 'vinagent.tools.average_dogs'}
 INFO:vinagent.register.tool:Completed executing module tool weight_of_husky({})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;weight_of_bulldog&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'weight_of_bulldog', 'tool_type': 'module', 'arguments': {}, 'module_path': 'vinagent.tools.average_dogs'}
 INFO:vinagent.register.tool:Completed executing module tool weight_of_bulldog({})
 INFO:vinagent.agent.agent:Tool calling iteration 3/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;average_weight_of_two_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;weight1&#39;: 20.0, &#39;weight2&#39;: 25.0}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
-INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({&#39;weight1&#39;: 20.0, &#39;weight2&#39;: 25.0})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'average_weight_of_two_dogs', 'tool_type': 'module', 'arguments': {'weight1': 20.0, 'weight2': 25.0}, 'module_path': 'vinagent.tools.average_dogs'}
+INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({'weight1': 20.0, 'weight2': 25.0})
 INFO:vinagent.agent.agent:Tool calling iteration 4/10
 
-AIMessage(content=&#39;I now know the final answer\nFinal Answer: The average weight of a Husky and a Bulldog is 22.5.&#39;, additional_kwargs={&#39;refusal&#39;: None}, response_metadata={&#39;token_usage&#39;: {&#39;completion_tokens&#39;: 28, &#39;prompt_tokens&#39;: 3179, &#39;total_tokens&#39;: 3207, &#39;completion_tokens_details&#39;: None, &#39;prompt_tokens_details&#39;: None, &#39;cached_tokens&#39;: 0}, &#39;model_name&#39;: &#39;meta-llama/Llama-3.3-70B-Instruct-Turbo-Free&#39;, &#39;system_fingerprint&#39;: None, &#39;finish_reason&#39;: &#39;stop&#39;, &#39;logprobs&#39;: None}, id=&#39;run--c2183de6-749b-4a3e-9331-74820095dc18-0&#39;, usage_metadata={&#39;input_tokens&#39;: 3179, &#39;output_tokens&#39;: 28, &#39;total_tokens&#39;: 3207, &#39;input_token_details&#39;: {}, &#39;output_token_details&#39;: {}})
+AIMessage(content='I now know the final answer\nFinal Answer: The average weight of a Husky and a Bulldog is 22.5.', additional_kwargs={'refusal': None}, response_metadata={'token_usage': {'completion_tokens': 28, 'prompt_tokens': 3179, 'total_tokens': 3207, 'completion_tokens_details': None, 'prompt_tokens_details': None, 'cached_tokens': 0}, 'model_name': 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', 'system_fingerprint': None, 'finish_reason': 'stop', 'logprobs': None}, id='run--c2183de6-749b-4a3e-9331-74820095dc18-0', usage_metadata={'input_tokens': 3179, 'output_tokens': 28, 'total_tokens': 3207, 'input_token_details': {}, 'output_token_details': {}})
 </code></pre></div>
 <h2 id="reasoning-over-history">Reasoning over history<a class="headerlink" href="#reasoning-over-history" title="Permanent link">&para;</a></h2>
 <p>The ReAct agent can save the user's chat history. This enables the agent to reason over the retained conversational context, which often contains important information in previous interactions. In this case, we set <code>num_buffered_messages=10</code>, meaning it can store up to 10 messages in the chat history. In the following example, we assume the Husky's weight has changed. The ReAct agent will reason over the chat history to determine the new average weight.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">&quot;If the average weight of a Husky is 30 kilograms, by how many kilograms does the average weight of the two dogs increase?&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">"If the average weight of a Husky is 30 kilograms, by how many kilograms does the average weight of the two dogs increase?"</span><span class="p">)</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">answer</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;weight_of_bulldog&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'weight_of_bulldog', 'tool_type': 'module', 'arguments': {}, 'module_path': 'vinagent.tools.average_dogs'}
 INFO:vinagent.register.tool:Completed executing module tool weight_of_bulldog({})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;average_weight_of_two_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;weight1&#39;: 30.0, &#39;weight2&#39;: 25.0}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
-INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({&#39;weight1&#39;: 30.0, &#39;weight2&#39;: 25.0})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'average_weight_of_two_dogs', 'tool_type': 'module', 'arguments': {'weight1': 30.0, 'weight2': 25.0}, 'module_path': 'vinagent.tools.average_dogs'}
+INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({'weight1': 30.0, 'weight2': 25.0})
 INFO:vinagent.agent.agent:Tool calling iteration 3/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;average_weight_of_two_dogs&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;weight1&#39;: 20.0, &#39;weight2&#39;: 25.0}, &#39;module_path&#39;: &#39;vinagent.tools.average_dogs&#39;}
-INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({&#39;weight1&#39;: 20.0, &#39;weight2&#39;: 25.0})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'average_weight_of_two_dogs', 'tool_type': 'module', 'arguments': {'weight1': 20.0, 'weight2': 25.0}, 'module_path': 'vinagent.tools.average_dogs'}
+INFO:vinagent.register.tool:Completed executing module tool average_weight_of_two_dogs({'weight1': 20.0, 'weight2': 25.0})
 INFO:vinagent.agent.agent:Tool calling iteration 4/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;search_api&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;27.5 - 22.5&#39;}, &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;}
-INFO:vinagent.register.tool:Completed executing module tool search_api({&#39;query&#39;: &#39;27.5 - 22.5&#39;})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'search_api', 'tool_type': 'module', 'arguments': {'query': '27.5 - 22.5'}, 'module_path': 'vinagent.tools.websearch_tools'}
+INFO:vinagent.register.tool:Completed executing module tool search_api({'query': '27.5 - 22.5'})
 INFO:vinagent.agent.agent:Tool calling iteration 5/10
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 5 iterations.
 
-AIMessage(content=&#39;The increase in the average weight of the two dogs is 5 kilograms.\n\nThought: I now know the final answer\nFinal Answer: The average weight of the two dogs increases by 5 kilograms.&#39;, additional_kwargs={&#39;refusal&#39;: None}, response_metadata={&#39;token_usage&#39;: {&#39;completion_tokens&#39;: 41, &#39;prompt_tokens&#39;: 3469, &#39;total_tokens&#39;: 3510, &#39;completion_tokens_details&#39;: None, &#39;prompt_tokens_details&#39;: None, &#39;cached_tokens&#39;: 0}, &#39;model_name&#39;: &#39;meta-llama/Llama-3.3-70B-Instruct-Turbo-Free&#39;, &#39;system_fingerprint&#39;: None, &#39;finish_reason&#39;: &#39;stop&#39;, &#39;logprobs&#39;: None}, id=&#39;run--4231bdd1-f0c4-492d-a716-af74a144b0ca-0&#39;, usage_metadata={&#39;input_tokens&#39;: 3469, &#39;output_tokens&#39;: 41, &#39;total_tokens&#39;: 3510, &#39;input_token_details&#39;: {}, &#39;output_token_details&#39;: {}})
+AIMessage(content='The increase in the average weight of the two dogs is 5 kilograms.\n\nThought: I now know the final answer\nFinal Answer: The average weight of the two dogs increases by 5 kilograms.', additional_kwargs={'refusal': None}, response_metadata={'token_usage': {'completion_tokens': 41, 'prompt_tokens': 3469, 'total_tokens': 3510, 'completion_tokens_details': None, 'prompt_tokens_details': None, 'cached_tokens': 0}, 'model_name': 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', 'system_fingerprint': None, 'finish_reason': 'stop', 'logprobs': None}, id='run--4231bdd1-f0c4-492d-a716-af74a144b0ca-0', usage_metadata={'input_tokens': 3469, 'output_tokens': 41, 'total_tokens': 3510, 'input_token_details': {}, 'output_token_details': {}})
 </code></pre></div>
 <h2 id="reasoning-with-search-engine">Reasoning with search engine<a class="headerlink" href="#reasoning-with-search-engine" title="Permanent link">&para;</a></h2>
 <p>Test with another use case that compares the populations of the three cities: <code>New York</code>, <code>Beijing</code>, and <code>Hanoi</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">&quot;Which city has the greatest population among New York, Beijing, and Hanoi?&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">"Which city has the greatest population among New York, Beijing, and Hanoi?"</span><span class="p">)</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">answer</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;search_api&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;population of New York&#39;}, &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;}
-INFO:vinagent.register.tool:Completed executing module tool search_api({&#39;query&#39;: &#39;population of New York&#39;})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'search_api', 'tool_type': 'module', 'arguments': {'query': 'population of New York'}, 'module_path': 'vinagent.tools.websearch_tools'}
+INFO:vinagent.register.tool:Completed executing module tool search_api({'query': 'population of New York'})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;search_api&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;population of Beijing&#39;}, &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;}
-INFO:vinagent.register.tool:Completed executing module tool search_api({&#39;query&#39;: &#39;population of Beijing&#39;})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'search_api', 'tool_type': 'module', 'arguments': {'query': 'population of Beijing'}, 'module_path': 'vinagent.tools.websearch_tools'}
+INFO:vinagent.register.tool:Completed executing module tool search_api({'query': 'population of Beijing'})
 INFO:vinagent.agent.agent:Tool calling iteration 3/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;search_api&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;population of Hanoi&#39;}, &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;}
-INFO:vinagent.register.tool:Completed executing module tool search_api({&#39;query&#39;: &#39;population of Hanoi&#39;})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'search_api', 'tool_type': 'module', 'arguments': {'query': 'population of Hanoi'}, 'module_path': 'vinagent.tools.websearch_tools'}
+INFO:vinagent.register.tool:Completed executing module tool search_api({'query': 'population of Hanoi'})
 INFO:vinagent.agent.agent:Tool calling iteration 4/10 
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 4 iterations.
 
-AIMessage(content=&#39;We have the populations of New York, Beijing, and Hanoi. New York has a population of approximately 8.5 million, Beijing has a population of around 21.8 million, and Hanoi has a population of around 8,807,523.\n\nThought: Comparing these numbers, we can see that Beijing has the greatest population among the three cities.\n\nThought: I now know the final answer\nFinal Answer: Beijing has the greatest population among the three cities, with a population of approximately 21.8 million.&#39;, additional_kwargs={&#39;refusal&#39;: None}, response_metadata={&#39;token_usage&#39;: {&#39;completion_tokens&#39;: 109, &#39;prompt_tokens&#39;: 3331, &#39;total_tokens&#39;: 3440, &#39;completion_tokens_details&#39;: None, &#39;prompt_tokens_details&#39;: None, &#39;cached_tokens&#39;: 0}, &#39;model_name&#39;: &#39;meta-llama/Llama-3.3-70B-Instruct-Turbo-Free&#39;, &#39;system_fingerprint&#39;: None, &#39;finish_reason&#39;: &#39;stop&#39;, &#39;logprobs&#39;: None}, id=&#39;run--28a56b66-22bc-420e-8be8-914992b322fe-0&#39;, usage_metadata={&#39;input_tokens&#39;: 3331, &#39;output_tokens&#39;: 109, &#39;total_tokens&#39;: 3440, &#39;input_token_details&#39;: {}, &#39;output_token_details&#39;: {}})
+AIMessage(content='We have the populations of New York, Beijing, and Hanoi. New York has a population of approximately 8.5 million, Beijing has a population of around 21.8 million, and Hanoi has a population of around 8,807,523.\n\nThought: Comparing these numbers, we can see that Beijing has the greatest population among the three cities.\n\nThought: I now know the final answer\nFinal Answer: Beijing has the greatest population among the three cities, with a population of approximately 21.8 million.', additional_kwargs={'refusal': None}, response_metadata={'token_usage': {'completion_tokens': 109, 'prompt_tokens': 3331, 'total_tokens': 3440, 'completion_tokens_details': None, 'prompt_tokens_details': None, 'cached_tokens': 0}, 'model_name': 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', 'system_fingerprint': None, 'finish_reason': 'stop', 'logprobs': None}, id='run--28a56b66-22bc-420e-8be8-914992b322fe-0', usage_metadata={'input_tokens': 3331, 'output_tokens': 109, 'total_tokens': 3440, 'input_token_details': {}, 'output_token_details': {}})
 </code></pre></div>
 <p>Test with a math problem that requires reasoning and acting to be interleaved across multiple cycles.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">&quot;Vinagent is a community project of DataScienceWorld.Kan. It is an initiative by the founder of DataScienceWorld.Kan. Who is the leader of Vinagent?&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">answer</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">query</span><span class="o">=</span><span class="s2">"Vinagent is a community project of DataScienceWorld.Kan. It is an initiative by the founder of DataScienceWorld.Kan. Who is the leader of Vinagent?"</span><span class="p">)</span>
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="n">answer</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>INFO:vinagent.agent.agent:No authentication card provided, skipping authentication
-INFO:vinagent.agent.agent:I&#39;am chatting with unknown_user
+INFO:vinagent.agent.agent:I'am chatting with unknown_user
 INFO:vinagent.agent.agent:Tool calling iteration 1/10
-INFO:vinagent.agent.agent:Executing tool call: {&#39;tool_name&#39;: &#39;search_api&#39;, &#39;tool_type&#39;: &#39;module&#39;, &#39;arguments&#39;: {&#39;query&#39;: &#39;DataScienceWorld.Kan founder&#39;}, &#39;module_path&#39;: &#39;vinagent.tools.websearch_tools&#39;}
-INFO:vinagent.register.tool:Completed executing module tool search_api({&#39;query&#39;: &#39;DataScienceWorld.Kan founder&#39;})
+INFO:vinagent.agent.agent:Executing tool call: {'tool_name': 'search_api', 'tool_type': 'module', 'arguments': {'query': 'DataScienceWorld.Kan founder'}, 'module_path': 'vinagent.tools.websearch_tools'}
+INFO:vinagent.register.tool:Completed executing module tool search_api({'query': 'DataScienceWorld.Kan founder'})
 INFO:vinagent.agent.agent:Tool calling iteration 2/10
 INFO:vinagent.agent.agent:No more tool calls needed. Completed in 2 iterations.
 
-AIMessage(content=&#39;Since Pham Đinh Khanh is the founder of DataScienceWorld.Kan and Vinagent is an initiative of this founder, we can conclude that Pham Đinh Khanh is the leader of Vinagent.\n\nThought: I now know the final answer\nFinal Answer: Pham Đinh Khanh is the leader of Vinagent.&#39;, additional_kwargs={&#39;refusal&#39;: None}, response_metadata={&#39;token_usage&#39;: {&#39;completion_tokens&#39;: 69, &#39;prompt_tokens&#39;: 2889, &#39;total_tokens&#39;: 2958, &#39;completion_tokens_details&#39;: None, &#39;prompt_tokens_details&#39;: None, &#39;cached_tokens&#39;: 0}, &#39;model_name&#39;: &#39;meta-llama/Llama-3.3-70B-Instruct-Turbo-Free&#39;, &#39;system_fingerprint&#39;: None, &#39;finish_reason&#39;: &#39;stop&#39;, &#39;logprobs&#39;: None}, id=&#39;run--b9a36ebc-aa2f-42c5-a6d8-2a3633da41e9-0&#39;, usage_metadata={&#39;input_tokens&#39;: 2889, &#39;output_tokens&#39;: 69, &#39;total_tokens&#39;: 2958, &#39;input_token_details&#39;: {}, &#39;output_token_details&#39;: {}})
+AIMessage(content='Since Pham Đinh Khanh is the founder of DataScienceWorld.Kan and Vinagent is an initiative of this founder, we can conclude that Pham Đinh Khanh is the leader of Vinagent.\n\nThought: I now know the final answer\nFinal Answer: Pham Đinh Khanh is the leader of Vinagent.', additional_kwargs={'refusal': None}, response_metadata={'token_usage': {'completion_tokens': 69, 'prompt_tokens': 2889, 'total_tokens': 2958, 'completion_tokens_details': None, 'prompt_tokens_details': None, 'cached_tokens': 0}, 'model_name': 'meta-llama/Llama-3.3-70B-Instruct-Turbo-Free', 'system_fingerprint': None, 'finish_reason': 'stop', 'logprobs': None}, id='run--b9a36ebc-aa2f-42c5-a6d8-2a3633da41e9-0', usage_metadata={'input_tokens': 2889, 'output_tokens': 69, 'total_tokens': 2958, 'input_token_details': {}, 'output_token_details': {}})
 </code></pre></div>
 
 
@@ -2024,10 +2125,10 @@ AIMessage(content=&#39;Since Pham Đinh Khanh is the founder of DataScienceWorld
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

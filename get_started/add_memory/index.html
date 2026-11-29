@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../asset/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -29,10 +29,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -367,6 +367,8 @@
       
         
           
+        
+      
         
       
         
@@ -1452,6 +1454,105 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+      
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_1_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_1_6" id="__nav_1_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent Skill Generator
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_1_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Agent Skill Generator
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agentskill_generator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auto Generate a new AgentSkill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1874,7 +1975,7 @@
 </span></code></pre></div>
 <p>Write environment variable</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="o">%%</span><span class="n">writefile</span> <span class="o">.</span><span class="n">env</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">OPENAI_API_KEY</span><span class="o">=</span><span class="s2">&quot;Your together API key&quot;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">OPENAI_API_KEY</span><span class="o">=</span><span class="s2">"Your together API key"</span>
 </span></code></pre></div>
 <h2 id="initialize-memory">Initialize Memory<a class="headerlink" href="#initialize-memory" title="Permanent link">&para;</a></h2>
 <p>Vinagent is outstanding with organizing Memory as a Knowledge Graph. We leverage <code>AucoDB</code> features to enhance graph's capabilities of agent. The graph-based features is supported as follows:</p>
@@ -1906,22 +2007,22 @@
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dotenv</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_dotenv</span><span class="p">,</span> <span class="n">find_dotenv</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">vinagent.memory</span><span class="w"> </span><span class="kn">import</span> <span class="n">Memory</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="n">find_dotenv</span><span class="p">(</span><span class="s1">&#39;.env&#39;</span><span class="p">))</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">load_dotenv</span><span class="p">(</span><span class="n">find_dotenv</span><span class="p">(</span><span class="s1">'.env'</span><span class="p">))</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">llm</span> <span class="o">=</span> <span class="n">ChatOpenAI</span><span class="p">(</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span><span class="p">,</span>   <span class="c1"># fast &amp; cheap</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">model</span><span class="o">=</span><span class="s2">"gpt-4o-mini"</span><span class="p">,</span>   <span class="c1"># fast &amp; cheap</span>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">)</span>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
 </span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">memory</span> <span class="o">=</span> <span class="n">Memory</span><span class="p">(</span>
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">memory_path</span><span class="o">=</span><span class="s2">&quot;templates/memory.jsonl&quot;</span><span class="p">,</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">memory_path</span><span class="o">=</span><span class="s2">"templates/memory.jsonl"</span><span class="p">,</span>
 </span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">is_reset_memory</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="c1"># will reset the memory every time the agent is invoked</span>
 </span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">is_logging</span><span class="o">=</span><span class="kc">True</span>
 </span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">)</span>
 </span></code></pre></div>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">text_input</span> <span class="o">=</span> <span class="s2">&quot;&quot;&quot;Hi, my name is Kan. My motto is: &quot;Make the world better with data and models&quot;. That’s why I am working as an AI Solution Architect at FPT Software and as an AI lecturer at DataScienceWorld.Kan.</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">text_input</span> <span class="o">=</span> <span class="s2">"""Hi, my name is Kan. My motto is: "Make the world better with data and models". That’s why I am working as an AI Solution Architect at FPT Software and as an AI lecturer at DataScienceWorld.Kan.</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">I began my journey as a gifted student in Mathematics at the High School for Gifted Students, VNU University, where I developed a deep passion for Math and Science since 2009. Later, I completed Bachelor&#39;s Degree in Mathematical Economics in 2015 with excellent level. In the meantime, I won a bronze medal at the National Math Olympiad at Calculus.</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s2">I began my journey as a gifted student in Mathematics at the High School for Gifted Students, VNU University, where I developed a deep passion for Math and Science since 2009. Later, I completed Bachelor's Degree in Mathematical Economics in 2015 with excellent level. In the meantime, I won a bronze medal at the National Math Olympiad at Calculus.</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s2">After graduation, I started my journey by writing AI/Machine Learning blogs with R on RPubs and python on phamdinhkhanh.github.io, where I share my knowledge and explain complex machine learning algorithms in a simple way, along with many practical use cases.</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s2">I have been working as an AI Solution Architect at FPT Software since 2024 and at Orient Software since 2022. Previously, I worked at Vingroup as an Senior AI Engineer starting in 2017. I began my career at financial institutions like Techcombank and VNDIRECT in 2015, where I worked for two years as a Data Scientist.</span>
@@ -1933,10 +2034,10 @@
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s2">I am the founder of DataScienceWorld.Kan, an AI learning hub offering useful AI/ML courses such as Deep Learning, Machine Learning Handson with Python, Build Generative AI Applications and MLOps – Machine Learning in Production, designed for anyone pursuing a career as an AI/ML engineer.</span>
 </span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>
 </span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="s2">In addition, my eBook Machine Learning Algorithms to Practice, published on phamdinhkhanh.github.io/deepai-book, is a widely used resource for students worldwide to study and practice machine learning, featuring intuitive code examples and clear explanations of machine learning theory.</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">&quot;&quot;&quot;</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s2">"""</span>
 </span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>
-</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">memory</span><span class="o">.</span><span class="n">save_short_term_memory</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">text_input</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">&quot;Kan&quot;</span><span class="p">)</span>
-</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">memory_message</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">load_memory_by_user</span><span class="p">(</span><span class="n">load_type</span><span class="o">=</span><span class="s1">&#39;string&#39;</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">&quot;Kan&quot;</span><span class="p">)</span>
+</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="n">memory</span><span class="o">.</span><span class="n">save_short_term_memory</span><span class="p">(</span><span class="n">llm</span><span class="p">,</span> <span class="n">text_input</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">"Kan"</span><span class="p">)</span>
+</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="n">memory_message</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">load_memory_by_user</span><span class="p">(</span><span class="n">load_type</span><span class="o">=</span><span class="s1">'string'</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">"Kan"</span><span class="p">)</span>
 </span><span id="__span-4-19"><a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">memory_message</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>Kan -&gt; WORKS_FOR[since 2024] -&gt; FPT Software
@@ -1957,25 +2058,25 @@ Machine Learning Algorithms to Practice -&gt; PUBLISHED_ON -&gt; phamdinhkhanh.g
 </code></pre></div>
 <h2 id="load-memory-by-user_id">Load memory by user_id<a class="headerlink" href="#load-memory-by-user_id" title="Permanent link">&para;</a></h2>
 <p>Memory is organized by <code>user_id</code> to segment each user’s data within the long-term memory. Before starting a conversation, the agent can access the memory associated with the given <code>user_id</code>, which helps prevent confusion between users the agent has previously interacted with and toward on a more personalized experience. For instance, if the agent has a conversation with Mr. Kan, it can recall all that information in future sessions by referencing <code>user_id='Kan'</code>.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">message_user</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">load_memory_by_user</span><span class="p">(</span><span class="n">load_type</span><span class="o">=</span><span class="s1">&#39;list&#39;</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">&quot;Kan&quot;</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">message_user</span> <span class="o">=</span> <span class="n">memory</span><span class="o">.</span><span class="n">load_memory_by_user</span><span class="p">(</span><span class="n">load_type</span><span class="o">=</span><span class="s1">'list'</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="s2">"Kan"</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">message_user</span>
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>[{
-      &quot;head&quot;: &quot;Kan&quot;,
-      &quot;head_type&quot;: &quot;Person&quot;,
-      &quot;relation&quot;: &quot;PARTICIPATED_IN&quot;,
-      &quot;relation_properties&quot;: &quot;since 2024&quot;,
-      &quot;tail&quot;: &quot;Google GDSC&quot;,
-      &quot;tail_type&quot;: &quot;Event&quot;
+      "head": "Kan",
+      "head_type": "Person",
+      "relation": "PARTICIPATED_IN",
+      "relation_properties": "since 2024",
+      "tail": "Google GDSC",
+      "tail_type": "Event"
   },
   {
-      &quot;head&quot;: &quot;Kan&quot;,
-      &quot;head_type&quot;: &quot;Person&quot;,
-      &quot;relation&quot;: &quot;HAS_MOTTO&quot;,
-      &quot;relation_properties&quot;: &quot;&quot;,
-      &quot;tail&quot;: &quot;Make the world better with data and models&quot;,
-      &quot;tail_type&quot;: &quot;Motto&quot;
+      "head": "Kan",
+      "head_type": "Person",
+      "relation": "HAS_MOTTO",
+      "relation_properties": "",
+      "tail": "Make the world better with data and models",
+      "tail_type": "Motto"
   },
   ...
 ]
@@ -1993,62 +2094,62 @@ Machine Learning Algorithms to Practice -&gt; PUBLISHED_ON -&gt; phamdinhkhanh.g
 </span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>from pathlib import Path
 </span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>from dotenv import load_dotenv, find_dotenv
 </span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>load_dotenv(find_dotenv(&#39;.env&#39;))
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>load_dotenv(find_dotenv('.env'))
 </span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
 </span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>llm = ChatOpenAI(
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    model=&quot;gpt-4o-mini&quot;,   # fast &amp; cheap
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    model="gpt-4o-mini",   # fast &amp; cheap
 </span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    temperature=0.7
 </span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>)
 </span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
 </span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a># Step 1: Create Agent with tools
 </span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>agent = Agent(
 </span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    llm = llm,
-</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    description=&quot;You are my close friend&quot;,
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    description="You are my close friend",
 </span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>    skills=[
-</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        &quot;You can remember all memory related to us&quot;,
-</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        &quot;You can remind the memory to answer questions&quot;,
-</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>        &quot;You can remember the history of our relationship&quot;
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        "You can remember all memory related to us",
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        "You can remind the memory to answer questions",
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>        "You can remember the history of our relationship"
 </span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    ],
-</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    memory_path=&#39;templates/memory.jsonl&#39;,
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    memory_path='templates/memory.jsonl',
 </span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>    is_reset_memory=False # If True, reset memory each time re-initialize agent, else use existing memory
 </span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>)
 </span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>
 </span><span id="__span-7-29"><a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a># Step 2: invoke the agent
-</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>message = agent.invoke(&quot;What is your Motto?&quot;, user_id=&quot;Kan&quot;)
+</span><span id="__span-7-30"><a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>message = agent.invoke("What is your Motto?", user_id="Kan")
 </span><span id="__span-7-31"><a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>message.content
 </span></code></pre></div>
   "Kan's motto is Make the world better with data and models."</p>
 <p>Each message in the conversation is considered as a short-term memory. You can save them to long-term memory under the Graph form by setting <code>is_save_memory=True</code>.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>message = agent.invoke(&quot;Hi, I&#39;m Kan, who is a leader of Vinagent project&quot;, user_id=&quot;Kan&quot;, is_save_memory=True)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>message = agent.invoke("Hi, I'm Kan, who is a leader of Vinagent project", user_id="Kan", is_save_memory=True)
 </span></code></pre></div>
 <p>A new information is saved into memory about Mr. Kan is the leader of Vinagent project.</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>!cat templates/memory.jsonl
 </span></code></pre></div>
 <div class="language-text highlight"><pre><span></span><code>{
-  &quot;Kan&quot;: [
+  "Kan": [
       {
-          &quot;head&quot;: &quot;Kan&quot;,
-          &quot;head_type&quot;: &quot;Person&quot;,
-          &quot;relation&quot;: &quot;PARTICIPATED_IN&quot;,
-          &quot;relation_properties&quot;: &quot;since 2024&quot;,
-          &quot;tail&quot;: &quot;Google GDSC&quot;,
-          &quot;tail_type&quot;: &quot;Event&quot;
+          "head": "Kan",
+          "head_type": "Person",
+          "relation": "PARTICIPATED_IN",
+          "relation_properties": "since 2024",
+          "tail": "Google GDSC",
+          "tail_type": "Event"
       },
       {
-          &quot;head&quot;: &quot;Kan&quot;,
-          &quot;head_type&quot;: &quot;Person&quot;,
-          &quot;relation&quot;: &quot;HAS_MOTTO&quot;,
-          &quot;relation_properties&quot;: &quot;&quot;,
-          &quot;tail&quot;: &quot;Make the world better with data and models&quot;,
-          &quot;tail_type&quot;: &quot;Motto&quot;
+          "head": "Kan",
+          "head_type": "Person",
+          "relation": "HAS_MOTTO",
+          "relation_properties": "",
+          "tail": "Make the world better with data and models",
+          "tail_type": "Motto"
       },
       {
-          &quot;head&quot;: &quot;Kan&quot;,
-          &quot;head_type&quot;: &quot;Person&quot;,
-          &quot;relation&quot;: &quot;LEADS&quot;,
-          &quot;relation_properties&quot;: &quot;&quot;,
-          &quot;tail&quot;: &quot;Vinagent project&quot;,
-          &quot;tail_type&quot;: &quot;Project&quot;
+          "head": "Kan",
+          "head_type": "Person",
+          "relation": "LEADS",
+          "relation_properties": "",
+          "tail": "Vinagent project",
+          "tail_type": "Project"
       }
   ]
 }
@@ -2065,15 +2166,15 @@ Machine Learning Algorithms to Practice -&gt; PUBLISHED_ON -&gt; phamdinhkhanh.g
 <h3 id="start-neo4j-service">Start Neo4j service<a class="headerlink" href="#start-neo4j-service" title="Permanent link">&para;</a></h3>
 <p>Neo4j database can be install as a docker service. We need to create a <code>docker-compose.yml</code> file on local and start <code>Neo4j</code> database as follows:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="o">%%</span><span class="n">writefile</span> <span class="n">docker</span><span class="o">-</span><span class="n">compose</span><span class="o">.</span><span class="n">yml</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">version</span><span class="p">:</span> <span class="s1">&#39;3.8&#39;</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">version</span><span class="p">:</span> <span class="s1">'3.8'</span>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">services</span><span class="p">:</span>
 </span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  <span class="n">neo4j</span><span class="p">:</span>
 </span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">image</span><span class="p">:</span> <span class="n">neo4j</span><span class="p">:</span><span class="n">latest</span>
 </span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>    <span class="n">container_name</span><span class="p">:</span> <span class="n">neo4j</span>
 </span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>    <span class="n">ports</span><span class="p">:</span>
-</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>      <span class="o">-</span> <span class="s2">&quot;7474:7474&quot;</span>
-</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>      <span class="o">-</span> <span class="s2">&quot;7687:7687&quot;</span>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a>      <span class="o">-</span> <span class="s2">"7474:7474"</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>      <span class="o">-</span> <span class="s2">"7687:7687"</span>
 </span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    <span class="n">environment</span><span class="p">:</span>
 </span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a>      <span class="o">-</span> <span class="n">NEO4J_AUTH</span><span class="o">=</span><span class="n">neo4j</span><span class="o">/</span><span class="n">abc</span><span class="o">@</span><span class="mi">12345</span>
 </span></code></pre></div>
@@ -2092,27 +2193,27 @@ Machine Learning Algorithms to Practice -&gt; PUBLISHED_ON -&gt; phamdinhkhanh.g
 </span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>
 </span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># Step 1: Initialize AucoDBNeo4jClient</span>
 </span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># Method 1: dirrectly passing arguments, but not ensure security</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="n">NEO4J_URI</span> <span class="o">=</span> <span class="s2">&quot;bolt://localhost:7687&quot;</span>  <span class="c1"># Update with your Neo4j URI</span>
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">NEO4J_USER</span> <span class="o">=</span> <span class="s2">&quot;neo4j&quot;</span>  <span class="c1"># Update with your Neo4j username</span>
-</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">NEO4J_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;abc@12345&quot;</span>  <span class="c1"># Update with your Neo4j password</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="n">NEO4J_URI</span> <span class="o">=</span> <span class="s2">"bolt://localhost:7687"</span>  <span class="c1"># Update with your Neo4j URI</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="n">NEO4J_USER</span> <span class="o">=</span> <span class="s2">"neo4j"</span>  <span class="c1"># Update with your Neo4j username</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="n">NEO4J_PASSWORD</span> <span class="o">=</span> <span class="s2">"abc@12345"</span>  <span class="c1"># Update with your Neo4j password</span>
 </span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>
 </span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="n">client</span> <span class="o">=</span> <span class="n">AucoDBNeo4jClient</span><span class="p">(</span><span class="n">uri</span> <span class="o">=</span> <span class="n">NEO4J_URI</span><span class="p">,</span> <span class="n">user</span> <span class="o">=</span> <span class="n">NEO4J_USER</span><span class="p">,</span> <span class="n">password</span> <span class="o">=</span> <span class="n">NEO4J_PASSWORD</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Step 2: Save user memory into jsonline</span>
 </span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 </span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">&quot;user_memory.jsonl&quot;</span><span class="p">,</span> <span class="s2">&quot;w&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"user_memory.jsonl"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
 </span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">message_user</span><span class="p">:</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="p">)</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Step 3: Load user_memory.jsonl into Neo4j.</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="n">client</span><span class="o">.</span><span class="n">load_json_to_neo4j</span><span class="p">(</span>
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">json_file</span><span class="o">=</span><span class="s1">&#39;user_memory.jsonl&#39;</span><span class="p">,</span>
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>    <span class="n">json_file</span><span class="o">=</span><span class="s1">'user_memory.jsonl'</span><span class="p">,</span>
 </span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>    <span class="n">is_reset_db</span><span class="o">=</span><span class="kc">False</span>
 </span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="p">)</span>
 </span></code></pre></div>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># Step 4: Export graph into my_graph.html file.</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">client</span><span class="o">.</span><span class="n">visualize_graph</span><span class="p">(</span><span class="n">output_file</span><span class="o">=</span><span class="s2">&quot;my_graph.html&quot;</span><span class="p">,</span> <span class="n">show_in_browser</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">client</span><span class="o">.</span><span class="n">visualize_graph</span><span class="p">(</span><span class="n">output_file</span><span class="o">=</span><span class="s2">"my_graph.html"</span><span class="p">,</span> <span class="n">show_in_browser</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
 <p><img alt="Graph Memory" src="../images/my_graph.png" /></p>
 
@@ -2217,10 +2318,10 @@ Machine Learning Algorithms to Practice -&gt; PUBLISHED_ON -&gt; phamdinhkhanh.g
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "announce.dismiss", "content.code.annotate", "content.code.select", "content.tabs.link", "content.action.edit", "content.tooltips", "toc.follow", "navigation.indexes", "navigation.expand", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.footer", "navigation.path", "navigation.prune", "navigation.tracking", "search.highlight", "search.share", "search.suggest"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
