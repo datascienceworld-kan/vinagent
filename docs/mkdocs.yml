@@ -56,6 +56,8 @@ nav:
       - Branching Active Trading Advisory: guides/02_active_trading_advisory.md
       - Quantitative Alpha Generation: guides/03_quantitative_alpha_generation.md
       - Institutional Portfolio Management: guides/04_institutional_portfolio_management.md
+    - Agent Skill Generator:
+      - Auto Generate a new AgentSkill: guides/agentskill_generator.md
 
   - Guidelines: 
     - Financial Usercase:

@@ -4,6 +4,7 @@ from collections import defaultdict
 from pydantic import BaseModel, Field
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage, ToolMessage
 from vinagent.register.tool import ToolCall
+from vinagent.register.artifact_store import ArtifactStore
 from vinagent.memory.history import InConversationHistory
 from vinagent.register.tool import ToolManager
 from vinagent.logger.logger import logger
@@ -416,6 +417,7 @@ class MessageHandler(PromptHandler):
         description: str = "",
         instruction: str = "",
         history: InConversationHistory = None,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> AgentResponse:
         """
         Step 1: Build prompt and invoke LLM to get AgentResponse.
@@ -424,7 +426,14 @@ class MessageHandler(PromptHandler):
         """
         tools = tools_manager.load_tools()
         _hist_list = history.get_history() if history else None
-        prompt = self.build_prompt(user_id, message, tools, memory, history=_hist_list)
+        prompt = self.build_prompt(
+            user_id,
+            message,
+            tools,
+            memory,
+            history=_hist_list,
+            artifact_store=artifact_store,
+        )
         _system_prompt = self.system_prompt(
             skills, description, instruction, iteration=iteration
         )

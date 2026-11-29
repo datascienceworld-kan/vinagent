@@ -14,6 +14,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# ArtifactStore is imported lazily to avoid circular imports.
+# Type hint uses a string literal for the same reason.
+
 
 @dataclass
 class PromptToolResult:
@@ -152,6 +155,7 @@ class PromptHandler:
         tools: dict,
         memory: Memory,
         history: Optional[list[BaseMessage]] = None,
+        artifact_store: Optional["ArtifactStore"] = None,  # type: ignore[name-defined]
     ) -> str:
         memory_content = ""
         if memory:
@@ -209,6 +213,18 @@ class PromptHandler:
                         "If there are STILL REMAINING STEPS to finish the overall task: you MUST output `requires_tool`: true and call the NEXT tool necessary to complete the task."
                     )
 
+        # ── Artifact context ──────────────────────────────────────────────────
+        _artifact_section = ""
+        if artifact_store and len(artifact_store) > 0:
+            _artifact_section = (
+                "\n## Available Artifacts\n"
+                "The following Python objects were produced by previous tool calls.\n"
+                "You can pass them to the next tool by writing the key as the argument value,\n"
+                'or use the explicit reference syntax: `"__artifact__:<key>"`.\n\n'
+                + artifact_store.summary()
+                + "\n"
+            )
+
         prompt = f"""You are a smart assistant that can answer questions and use tools to complete tasks.
         
 ## User
@@ -222,7 +238,7 @@ class PromptHandler:
 
 ## Available Tools
 {self.format_tools_as_xml(tools)}
-
+{_artifact_section}
 ---
 
 ## Instructions

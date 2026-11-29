@@ -1,4 +1,4 @@
-from typing import Union, List
+from typing import Union, List, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -20,6 +20,7 @@ from vinagent.memory.history import InConversationHistory
 from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
 from vinagent.executor.base import AsyncInvokeExecutorBase
+from vinagent.register.artifact_store import ArtifactStore
 
 
 class AsyncInvokeExecutor(AsyncInvokeExecutorBase, MessageHandler, PromptHandler):
@@ -72,6 +73,7 @@ class AsyncInvokeExecutor(AsyncInvokeExecutorBase, MessageHandler, PromptHandler
         instruction: str = "",
         history: InConversationHistory = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> AgentResponse:
         """
         Step 1: Build prompt and invoke LLM to get AgentResponse.
@@ -89,6 +91,7 @@ class AsyncInvokeExecutor(AsyncInvokeExecutorBase, MessageHandler, PromptHandler
             description=description,
             instruction=instruction,
             history=history,
+            artifact_store=artifact_store,
         )
         return await self.define_tools_async(
             messages=_history, tools_manager=tools_manager
@@ -104,6 +107,7 @@ class AsyncInvokeExecutor(AsyncInvokeExecutorBase, MessageHandler, PromptHandler
         mcp_server_name: str,
         previous_prompt_tool: PromptToolResult = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> tuple[str, ToolMessage | None, bool]:
         """
         Async variant of _step2_tool_invoke.
@@ -201,16 +205,16 @@ class AsyncInvokeExecutor(AsyncInvokeExecutorBase, MessageHandler, PromptHandler
 
         # --- 2f. Execute tool asynchronously ---
         if is_valid_tool_permission:
-            tool_message = (
-                await tools_manager._execute_tool(  # ← only difference from sync
-                    tool_name=tool_data["tool_name"],
-                    tool_type=tool_data["tool_type"],
-                    arguments=tool_data["arguments"],
-                    module_path=tool_data["module_path"],
-                    mcp_client=mcp_client,
-                    mcp_server_name=mcp_server_name,
-                    seconds_limit=self.seconds_limit,
-                )
+            tool_message = await tools_manager._execute_tool(
+                tool_name=tool_data["tool_name"],
+                tool_type=tool_data["tool_type"],
+                arguments=tool_data["arguments"],
+                module_path=tool_data["module_path"],
+                mcp_client=mcp_client,
+                mcp_server_name=mcp_server_name,
+                seconds_limit=self.seconds_limit,
+                artifact_store=artifact_store,
+                tool_call_id=invocation_id,
             )
             if tool_message is None:
                 tool_message = ToolMessage(

@@ -1,4 +1,5 @@
 import sys
+from vinagent.register.artifact_store import ArtifactStore
 import os
 import json
 import inspect
@@ -219,6 +220,28 @@ class ToolManager:
         logger.info(f"Completed registration for mcp module {server_name}")
         return new_tools
 
+    def _load_module_dynamically(self, module_path: str):
+        """Helper to load a module either by import path or by file path."""
+        try:
+            if os.path.isfile(module_path) and str(module_path).endswith(".py"):
+                path_obj = Path(module_path).resolve()
+                module_name = path_obj.stem
+                spec = importlib.util.spec_from_file_location(module_name, path_obj)
+                if spec is None or spec.loader is None:
+                    raise ValueError(f"Cannot load module spec from {module_path}")
+                module = importlib.util.module_from_spec(spec)
+                sys.path.insert(0, str(path_obj.parent))
+                try:
+                    spec.loader.exec_module(module)
+                finally:
+                    sys.path.pop(0)
+                return module, str(module_path)
+            else:
+                module = importlib.import_module(module_path, package=__package__)
+                return module, module_path
+        except (ImportError, ValueError, Exception) as e:
+            raise ValueError(f"Failed to load module {module_path}: {str(e)}")
+
     def register_module_tool(self, module_path: str) -> None:
         """
         Register tools from a Python module.
@@ -230,57 +253,36 @@ class ToolManager:
             ValueError: If the module cannot be loaded or tool format is invalid.
 
         Behavior:
-            - Copies the module file to the tools directory if a file path is provided.
-            - Imports the module and extracts tool metadata using the language model.
+            - Imports the module dynamically explicitly supporting direct file paths.
+            - Extracts tool metadata using the language model.
             - Assigns a unique tool_call_id for each tool.
             - Saves tools to the JSON file.
         """
         if os.path.isdir(module_path):
-            module_dir = Path(module_path)
-            absolute_lib_path = Path(os.path.dirname(os.path.abspath(__file__)))
-            destination_dir = Path(os.path.join(absolute_lib_path.parent, "tools"))
+            logger.warning(
+                "Directory loading is not supported directly. Please specify a .py file."
+            )
+            return
 
-            # Copy the entire directory tree into tools/, merging if it already exists
-            for item in module_dir.rglob("*"):
-                if item.is_file():
-                    relative = item.relative_to(module_dir.parent)
-                    dest_file = destination_dir / relative
-                    dest_file.parent.mkdir(parents=True, exist_ok=True)
-                    if item.resolve() != dest_file.resolve():
-                        shutil.copy2(item, dest_file)
+        module, actual_module_path = self._load_module_dynamically(module_path)
+        module_source = inspect.getsource(module)
+        module_path = actual_module_path
 
-            # Now register only top-level .py files (not __init__, not subdirs)
-            for py_file in module_dir.glob("*.py"):
-                if py_file.name.startswith("__"):
-                    continue
-                try:
-                    # Build the import path relative to tools/
-                    import_name = f"vinagent.tools.{module_dir.name}.{py_file.stem}"
-                    module = importlib.import_module(import_name, package=__package__)
-                    module_source = inspect.getsource(module)
-                    # ... rest of your tool extraction logic here
-                except (ImportError, ValueError) as e:
-                    logger.warning(f"Skipping {py_file.name}: {str(e)}")
-
-        try:
-            if os.path.isfile(module_path):
-                # This is a path of module import format
-                module_path = Path(module_path)
-                absolute_lib_path = Path(os.path.dirname(os.path.abspath(__file__)))
-                destination_path = Path(
-                    os.path.join(absolute_lib_path.parent, "tools", module_path.name)
+        # ── Cache hit: skip LLM call if all module tools already exist in tools.json ──
+        if not self.is_reset_tools:
+            cached = self.load_tools()
+            cached_module_tools = [
+                t
+                for t in cached.values()
+                if t.get("module_path") == module_path
+                and t.get("tool_type") == "module"
+            ]
+            if cached_module_tools:
+                logger.info(
+                    f"Tools for module '{module_path}' already cached "
+                    f"({len(cached_module_tools)} tools). Skipping LLM registration."
                 )
-                if module_path.resolve(strict=False) == destination_path.resolve(
-                    strict=False
-                ):
-                    pass
-                else:
-                    shutil.copy2(module_path, destination_path)
-                module_path = f"vinagent.tools.{destination_path.name.split('.')[0]}"
-            module = importlib.import_module(module_path, package=__package__)
-            module_source = inspect.getsource(module)
-        except (ImportError, ValueError) as e:
-            raise ValueError(f"Failed to load module {module_path}: {str(e)}")
+                return
 
         prompt = (
             "Analyze this module and return a list of tools in JSON format:\n"
@@ -291,10 +293,10 @@ class ToolManager:
             "- Return value must be able to convert into a list from string.\n"
             "[{{\n"
             '"tool_name": "The function",\n'
-            '"arguments": "A dictionary of keyword-arguments to execute tool. Let\'s keep default value if it was set",\n'
+            '"arguments": {"arg1": "type (e.g., str, int)", "arg2": "type"},  // A dictionary of keyword-arguments\n'
             '"return": "Return value of this tool",\n'
             '"docstring": "Docstring of this tool",\n'
-            '"dependencies": "List of libraries need to run this tool",\n'
+            '"dependencies": ["list of libraries need to run this tool"],\n'
             f'"module_path": "{module_path}"\n'
             "}}]\n"
         )
@@ -308,33 +310,36 @@ class ToolManager:
 
         # Remove markdown code fences if present
         if response_text.startswith("```"):
-            # Remove the first line (```json or ```)
             response_lines = response_text.splitlines()
-            # Skip first line if it starts with ```
             if response_lines[0].startswith("```"):
                 response_lines = response_lines[1:]
-            # Remove last line if it's ```
             if response_lines and response_lines[-1].startswith("```"):
                 response_lines = response_lines[:-1]
             response_text = "\n".join(response_lines)
 
-        # Attempt to parse the entire text first
+        # Parse: try json.loads first (handles standard JSON), then ast.literal_eval
+        # as fallback. Using json.loads avoids crashes when the LLM emits a Python
+        # set literal  { {...}, {...} }  which ast.literal_eval cannot handle because
+        # dicts are unhashable as set members.
         try:
-            new_tools = ast.literal_eval(response_text)
-        except (ValueError, SyntaxError):
-            # Fallback: extract the first JSON object/list from text
-            extracted = self.extract_tool(response_text)
-            if extracted:
-                try:
-                    new_tools = ast.literal_eval(extracted)
-                except (ValueError, SyntaxError) as e:
+            new_tools = json.loads(response_text)
+        except (json.JSONDecodeError, ValueError):
+            try:
+                new_tools = ast.literal_eval(response_text)
+            except (ValueError, SyntaxError, TypeError):
+                # Last resort: extract the first JSON object/list from text
+                extracted = self.extract_tool(response_text)
+                if extracted:
+                    try:
+                        new_tools = json.loads(extracted)
+                    except (json.JSONDecodeError, ValueError) as e:
+                        raise ValueError(
+                            f"Invalid tool format from LLM after extraction: {str(e)}"
+                        )
+                else:
                     raise ValueError(
-                        f"Invalid tool format from LLM after extraction: {str(e)}"
+                        "Invalid tool format from LLM: could not find valid JSON list"
                     )
-            else:
-                raise ValueError(
-                    "Invalid tool format from LLM: could not find valid JSON list"
-                )
 
         # Ensure new_tools is a list of dictionaries
         if isinstance(new_tools, dict):
@@ -528,6 +533,8 @@ class ToolManager:
         module_path: str = None,
         tool_type: str = "function",
         seconds_limit: int = 30,
+        artifact_store: Optional[ArtifactStore] = None,
+        tool_call_id: Optional[str] = None,
     ) -> Any:
         """
         Execute the specified tool with the given arguments.
@@ -539,12 +546,26 @@ class ToolManager:
             mcp_server_name (str): Name of the MCP server.
             module_path (str): Path to the module for module-type tools.
             tool_type (str): Type of tool ('function', 'mcp', 'module', or 'agentskills').
-            seconds_limit (int): Maximum number of seconds to wait for the tool to complete.
-                Defaults to 30. If exceeded, returns a ToolMessage with is_error=True.
+            seconds_limit (int): Maximum number of seconds to wait for the tool to
+                complete. Defaults to 30. If exceeded, returns a ToolMessage with
+                is_error=True.
+            artifact_store (ArtifactStore, optional): Session-scoped store of artifacts
+                produced by previous tool calls.  When provided the arguments are
+                resolved *before* dispatch so that complex Python objects (DataFrames,
+                lists, dicts, …) returned by earlier tools can be passed directly into
+                the next function call.  After a successful execution the produced
+                artifact is stored back into the store.
+            tool_call_id (str, optional): Per-invocation ID shared by the AIMessage /
+                ToolMessage pair.  Used as the key when writing to *artifact_store*.
 
         Returns:
             Any: The result of the tool execution, typically a ToolMessage.
         """
+        # ── Resolve arguments from previous artifacts ──────────────────────────
+        if artifact_store:
+            all_tools = self.load_tools()
+            tool_schema = all_tools.get(tool_name, {})
+            arguments = artifact_store.resolve_arguments(arguments, tool_schema)
 
         async def _dispatch():
             message = AIMessage(content="Tool execution failed")
@@ -565,7 +586,27 @@ class ToolManager:
 
         try:
             message = await asyncio.wait_for(_dispatch(), timeout=seconds_limit)
+            # ── Store artifact for downstream tool calls ───────────────────────
+            logger.info(
+                f"Condition: {artifact_store is not None and isinstance(message, ToolMessage)}"
+            )
+            if artifact_store is not None and isinstance(message, ToolMessage):
+                logger.info(
+                    f"Before put - artifact: {getattr(message, 'artifact', None)}"
+                )
+                artifact = getattr(message, "artifact", None)
+                _store_id = (
+                    tool_call_id or message.tool_call_id or f"tool_{uuid.uuid4()}"
+                )
+                message = artifact_store.put(
+                    tool_name, _store_id, artifact, tool_message=message
+                )
+                logger.info(
+                    f"After put - artifact: {getattr(message, 'artifact', None)}"
+                )
+            logger.info(f"Final Message: {message}")
             return message
+
         except asyncio.TimeoutError:
             content = (
                 f"Tool '{tool_name}' timed out after {seconds_limit} seconds. "
@@ -573,13 +614,13 @@ class ToolManager:
             )
             logger.error(content)
             tools = self.load_tools()
-            tool_call_id = tools.get(tool_name, {}).get(
+            _tool_call_id = tools.get(tool_name, {}).get(
                 "tool_call_id", f"tool_{uuid.uuid4()}"
             )
             return ToolMessage(
                 content=content,
                 artifact=None,
-                tool_call_id=tool_call_id,
+                tool_call_id=_tool_call_id,
                 additional_kwargs={"is_error": True},
             )
         except Exception as e:
@@ -588,7 +629,7 @@ class ToolManager:
             )
             logger.error(content)
             tools = self.load_tools()
-            tool_call_id = tools.get(tool_name, {}).get(
+            _tool_call_id = tools.get(tool_name, {}).get(
                 "tool_call_id", f"tool_{uuid.uuid4()}"
             )
             return AIMessage(content=content)
@@ -745,8 +786,15 @@ class MCPTool:
                     f"Failed to execute mcp tool {tool_name}({arguments}): {str(e)}"
                 )
                 logger.error(content)
-                # raise {"error": content}
-                return content
+                tool_call_id = registered_functions.get(tool_name, {}).get(
+                    "tool_call_id", f"tool_{uuid.uuid4()}"
+                )
+                return ToolMessage(
+                    content=content,
+                    artifact=None,
+                    tool_call_id=tool_call_id,
+                    additional_kwargs={"is_error": True},
+                )
 
 
 class ModuleTool:
@@ -784,7 +832,7 @@ class ModuleTool:
             if tool_name in globals():
                 return globals()[tool_name](**arguments)
 
-            module = importlib.import_module(module_path, package=__package__)
+            module, _ = tool_manager._load_module_dynamically(module_path)
             func = getattr(module, tool_name)
             # artifact = await func(**arguments)
             artifact = await asyncio.to_thread(func, **arguments)
@@ -795,13 +843,20 @@ class ModuleTool:
                 content=content, artifact=artifact, tool_call_id=tool_call_id
             )
             return message
-        except (ImportError, AttributeError) as e:
+        except (ImportError, AttributeError, ValueError, Exception) as e:
             content = (
                 f"Failed to execute module tool {tool_name}({arguments}): {str(e)}"
             )
             logger.error(content)
-            # raise {"error": content}
-            return content
+            tool_call_id = registered_functions.get(tool_name, {}).get(
+                "tool_call_id", f"tool_{uuid.uuid4()}"
+            )
+            return ToolMessage(
+                content=content,
+                artifact=None,
+                tool_call_id=tool_call_id,
+                additional_kwargs={"is_error": True},
+            )
 
 
 class AgentSkillTool:
@@ -1143,7 +1198,15 @@ class ToolCall(BaseModel):
             m = re.findall(r"(\w+)\s*:\s*['\"](.+?)['\"]", v)
             if m:
                 return {k: val for k, val in m}
-        # raise ValueError("arguments must be a dictionary")
+
+            # Convert simple unquoted formats like: df: pd.DataFrame
+            m2 = re.findall(r"(\w+)\s*:\s*([^,]+)", v)
+            if m2:
+                return {k: val.strip() for k, val in m2}
+
+            return {"raw_arguments": v}
+
+        return {}
 
     class Config:
         populate_by_name = True

@@ -1,4 +1,4 @@
-from typing import Union, List
+from typing import Union, List, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -20,6 +20,7 @@ from vinagent.memory.history import InConversationHistory
 from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
 from vinagent.executor.base import InvokeExecutorBase
+from vinagent.register.artifact_store import ArtifactStore
 
 
 class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
@@ -71,6 +72,7 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
         instruction: str = "",
         history: InConversationHistory = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> AgentResponse:
         """
         Step 1: Build prompt and invoke LLM to get AgentResponse.
@@ -88,6 +90,7 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
             description=description,
             instruction=instruction,
             history=history,
+            artifact_store=artifact_store,
         )
         return self.define_tools(messages=_history, tools_manager=tools_manager)
 
@@ -101,6 +104,7 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
         mcp_server_name: str,
         previous_prompt_tool: PromptToolResult = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> tuple[str, ToolMessage | None, bool]:
         """
         Step 2: Execute tool call (or fix_bug_command) based on AgentResponse.
@@ -153,12 +157,7 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
             is_valid_tool_permission = False
 
         # --- 2e. Adapt AIMessage to carry tool_calls metadata ---
-        # Generate a fresh ID per invocation so AIMessage and ToolMessage
-        # always share the same tool_call_id, regardless of the static
-        # registry UUID or any LLM-generated ID.
         _all_tools = tools_manager.load_tools()
-        # Patch tool_data with the authoritative registry tool_call_id so
-        # tool_data is always consistent before it flows into the adapter.
         _registry_id = _all_tools.get(tool_data.get("tool_name", ""), {}).get(
             "tool_call_id"
         )
@@ -177,7 +176,6 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
 
         except ValueError as e:
             logger.warning(str(e))
-            # The agent hallucinated a tool. Don't crash, feed the error back.
             fake_tool_call = {
                 "name": tool_data.get("tool_name", "unknown_tool"),
                 "args": tool_data.get("arguments", {}),
@@ -197,7 +195,6 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
                 iteration_id=iteration,
             )
             history.add_message(error_msg, iteration_id=iteration)
-            # On tool failure: keep the original query unchanged so the LLM retries
             return current_query, error_msg, True, previous_prompt_tool
 
         # --- 2f. Execute tool ---
@@ -211,6 +208,8 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
                     mcp_client=mcp_client,
                     mcp_server_name=mcp_server_name,
                     seconds_limit=self.seconds_limit,
+                    artifact_store=artifact_store,
+                    tool_call_id=invocation_id,
                 )
             )
             if tool_message is None:
@@ -221,8 +220,6 @@ class InvokeExecutor(InvokeExecutorBase, MessageHandler, PromptHandler):
                     iteration_id=iteration,
                 )
             else:
-                # Override the static registry ID with the per-invocation ID
-                # so it always matches ai_message.tool_calls[0]['id'].
                 tool_message.tool_call_id = invocation_id
                 tool_message.iteration_id = iteration
         else:

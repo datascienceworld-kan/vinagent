@@ -1,4 +1,4 @@
-from typing import Union, AsyncGenerator
+from typing import Union, AsyncGenerator, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage
@@ -19,6 +19,7 @@ from vinagent.prompt.agent_prompt import PromptHandler, PromptToolResult
 from vinagent.memory.history import InConversationHistory
 from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
+from vinagent.register.artifact_store import ArtifactStore
 
 
 class AsyncStreamInvokeExecutor(
@@ -88,12 +89,8 @@ class AsyncStreamInvokeExecutor(
         instruction: str = "",
         history: InConversationHistory = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> AgentResponse:
-        """
-        Step 1: Build prompt and invoke LLM to get AgentResponse.
-        On the first iteration, initializes conversation history with system + user messages.
-        On subsequent iterations, appends the updated query as a new HumanMessage.
-        """
         _history = self._preprocessing_messages(
             iteration=iteration,
             max_history=max_history,
@@ -105,6 +102,7 @@ class AsyncStreamInvokeExecutor(
             description=description,
             instruction=instruction,
             history=history,
+            artifact_store=artifact_store,
         )
         return await self.define_tools_async(
             messages=_history, tools_manager=tools_manager
@@ -124,6 +122,7 @@ class AsyncStreamInvokeExecutor(
         mcp_server_name: str,
         previous_prompt_tool: PromptToolResult = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> tuple[str, ToolMessage | None, bool]:
         """
         Async variant of Step 2: execute the tool call (or fix_bug_command)
@@ -233,6 +232,8 @@ class AsyncStreamInvokeExecutor(
                 mcp_client=mcp_client,
                 mcp_server_name=mcp_server_name,
                 seconds_limit=self.seconds_limit,
+                artifact_store=artifact_store,
+                tool_call_id=invocation_id,
             )
             if tool_message is None:
                 tool_message = ToolMessage(

@@ -1,4 +1,4 @@
-from typing import Union, List
+from typing import Union, List, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -20,6 +20,7 @@ from vinagent.memory.history import InConversationHistory
 from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
 from vinagent.executor.base import StreamInvokeExecutorBase
+from vinagent.register.artifact_store import ArtifactStore
 
 
 class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandler):
@@ -71,12 +72,8 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
         instruction: str = "",
         history: InConversationHistory = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> AgentResponse:
-        """
-        Step 1: Build prompt and invoke LLM to get AgentResponse.
-        On the first iteration, initializes conversation history with system + user messages.
-        On subsequent iterations, appends the updated query as a new HumanMessage.
-        """
         _history = self._preprocessing_messages(
             iteration=iteration,
             max_history=max_history,
@@ -88,6 +85,7 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
             description=description,
             instruction=instruction,
             history=history,
+            artifact_store=artifact_store,
         )
         return self.define_tools(messages=_history, tools_manager=tools_manager)
 
@@ -101,6 +99,7 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
         mcp_server_name: str,
         previous_prompt_tool: PromptToolResult = None,
         iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
     ) -> tuple[str, ToolMessage | None, bool]:
         """
         Step 2: Execute tool call (or fix_bug_command) based on AgentResponse.
@@ -212,6 +211,8 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
                     mcp_client=mcp_client,
                     mcp_server_name=mcp_server_name,
                     seconds_limit=self.seconds_limit,
+                    artifact_store=artifact_store,
+                    tool_call_id=invocation_id,
                 )
             )
             if tool_message is None:

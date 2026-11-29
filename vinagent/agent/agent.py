@@ -1,3 +1,4 @@
+import os
 from abc import ABC, abstractmethod
 from typing import (
     Any,
@@ -50,6 +51,8 @@ from vinagent.executor.ainvoke import AsyncInvokeExecutor
 from vinagent.executor.stream import StreamInvokeExecutor
 from vinagent.executor.astream import AsyncStreamInvokeExecutor
 from vinagent.executor.base import AgentResponse
+from vinagent.agent.serialize import Serializer
+from vinagent.register.artifact_store import ArtifactStore
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -110,11 +113,23 @@ class AgentMeta(ABC):
         pass
 
 
-class Agent(AgentMeta):
-    """The Agent class is a concrete implementation of an AI agent with tool-calling capabilities, inheriting from AgentMeta. It integrates a language model, tools, memory, and flow management to process queries, execute tools, and maintain conversational context."""
+class Agent(AgentMeta, Serializer):
+    """The Agent class is a concrete implementation of an AI agent with tool-calling capabilities, inheriting from AgentMeta and Serializer. It integrates a language model, tools, memory, and flow management to process queries, execute tools, and maintain conversational context. Use :meth:`save_config` / :meth:`from_config` to persist and restore the full agent configuration."""
 
     @classmethod
     def load_agent(
+        cls,
+        agent_path: Union[str, Path],
+        llm: Union["ChatTogether", "BaseLanguageModel", "BaseChatOpenAI", None] = None,
+        **kwargs,
+    ) -> "Agent":
+        """
+        Load an Agent instance directly from a metadata.json configuration file.
+        """
+        return cls.from_config(path=agent_path, llm=llm, **kwargs)
+
+    @classmethod
+    def load_agent_from_skills(
         cls,
         agent_paths: Union[List[Union[str, Path]], Union[str, Path], None] = None,
         llm: Union["ChatTogether", "BaseLanguageModel", "BaseChatOpenAI", None] = None,
@@ -248,7 +263,6 @@ class Agent(AgentMeta):
             name=final_name,
             llm=llm,
             tools=tools_list,
-            tools_path=Path("templates/tools.json"),
             is_reset_tools=True,
             description=final_description,
             instruction=final_instruction,
@@ -260,7 +274,8 @@ class Agent(AgentMeta):
         llm: Union[ChatTogether, BaseLanguageModel, BaseChatOpenAI],
         name: str = "default_name",
         tools: List[Union[str, BaseTool]] = [],
-        tools_path: Path = Path("templates/tools.json"),
+        agent_folder: Union[str, Path] = None,
+        tools_path: Path = None,
         is_reset_tools=False,
         description: str = "You are a helpful assistant who can use the following tools to complete a task.",
         instruction: str = "You should answer the question relying on your determined skills",
@@ -328,7 +343,7 @@ class Agent(AgentMeta):
             A flag indicating whether the agent should override its existing tools with the provided list of tools. Defaults to False.
 
         memory_path : Path, optional
-            The path to the file containing the graph memory. Defaults to a template file. Only valid if memory is not None.
+            The path to the file containing the graph memory. Defaults to a template file 'templates/memory.json'. Only valid if memory is not None.
 
         is_reset_memory : bool, optional
             A flag indicating whether the agent should reset its graph memory when re-initializes it's memory. Defaults to False. Only valid if memory is not None.
@@ -362,11 +377,19 @@ class Agent(AgentMeta):
         """
         # Initialize Agent llm and tools
         self.name = name
+        self.agent_folder = (
+            Path(agent_folder) / self.name if agent_folder else Path(self.name)
+        )
         self.llm = llm
         self.tools = tools
         self.description = description
         self.instruction = instruction
         self.skills = skills
+
+        # Store schemas for serialization
+        self.state_schema = state_schema
+        self.config_schema = config_schema
+        self.num_buffered_messages = num_buffered_messages
 
         # Initialize Agent flow by Langgraph
         self.compiled_graph = None
@@ -381,12 +404,16 @@ class Agent(AgentMeta):
                 Path(tools_path) if isinstance(tools_path, str) else tools_path
             )
         else:
-            self.tools_path = Path("templates/tools.json")
+            self.tools_path = self.agent_folder / "metadata" / "tools.json"
+
         if self.tools_path and (self.tools_path.suffix != ".json"):
             raise ValueError(
-                "tools_path must be json format ending with .json. For example, 'templates/tools.json'"
+                "tools_path must be json format ending with .json. For example, 'metadata/tools.json'"
             )
         self.tools_path.parent.mkdir(parents=True, exist_ok=True)
+        # Artifacts are saved alongside the tool registry
+        self.artifacts_dir = str(self.agent_folder / "artifacts")
+        self.artifact_store = ArtifactStore(artifacts_dir=self.artifacts_dir)
         self.is_reset_tools = is_reset_tools
         self.tools_manager = ToolManager(
             llm=self.llm, tools_path=self.tools_path, is_reset_tools=self.is_reset_tools
@@ -396,12 +423,17 @@ class Agent(AgentMeta):
         self.mcp_server_name = mcp_server_name
 
         # Initialize memory
-        self.memory_path = (
-            Path(memory_path) if isinstance(memory_path, str) else memory_path
-        )
+        self.memory_path = None
+        if memory_path:
+            self.memory_path = (
+                Path(memory_path) if isinstance(memory_path, str) else memory_path
+            )
+        else:
+            self.memory_path = self.agent_folder / "metadata" / "memory.json"
+
         if self.memory_path and (self.memory_path.suffix not in [".json", ".jsonl"]):
             raise ValueError(
-                "memory_path must be json format ending with .json or .jsonl. For example, 'templates/memory.json'"
+                "memory_path must be json format ending with .json or .jsonl. For example, 'metadata/memory.json'"
             )
         self.is_reset_memory = is_reset_memory
         self.memory = None
@@ -535,6 +567,7 @@ class Agent(AgentMeta):
     def invoke(
         self,
         query: str,
+        *args,
         is_save_memory: bool = False,
         user_id: str = "unknown_user",
         max_iterations: int = 10,
@@ -567,7 +600,7 @@ class Agent(AgentMeta):
         current_query = query
         tool_message = None
         current_prompt_tool = None
-
+        logger.info(f"[{self.name}] Artifact store: {self.artifact_store}")
         for iteration in range(1, max_iterations + 1):
             logger.info(
                 f"[{self.name}] Tool calling iteration {iteration}/{max_iterations}"
@@ -585,6 +618,7 @@ class Agent(AgentMeta):
                 instruction=self.instruction,
                 history=self.in_conversation_history,
                 iteration=iteration,
+                artifact_store=self.artifact_store,
             )
             logger.info(f"[{self.name}] Response: {response}")
             # Early exit: direct answer with no tool needed
@@ -615,6 +649,7 @@ class Agent(AgentMeta):
                     mcp_server_name=self.mcp_server_name,
                     previous_prompt_tool=current_prompt_tool,
                     iteration=iteration,
+                    artifact_store=self.artifact_store,
                 )
             )
 
@@ -649,6 +684,7 @@ class Agent(AgentMeta):
     async def ainvoke(
         self,
         query: str,
+        *args,
         is_save_memory: bool = False,
         user_id: str = "unknown_user",
         max_iterations: int = 10,
@@ -698,6 +734,7 @@ class Agent(AgentMeta):
                 instruction=self.instruction,
                 history=self.in_conversation_history,
                 iteration=iteration,
+                artifact_store=self.artifact_store,
             )
 
             logger.info(f"[{self.name}] Response: {response}")
@@ -729,6 +766,7 @@ class Agent(AgentMeta):
                     mcp_server_name=self.mcp_server_name,
                     previous_prompt_tool=current_prompt_tool,
                     iteration=iteration,
+                    artifact_store=self.artifact_store,
                 )
             )
 
@@ -760,6 +798,7 @@ class Agent(AgentMeta):
     def stream(
         self,
         query: str,
+        *args,
         is_save_memory: bool = False,
         user_id: str = "unknown_user",
         max_iterations: int = 10,
@@ -850,6 +889,7 @@ class Agent(AgentMeta):
                     instruction=self.instruction,
                     history=self.in_conversation_history,
                     iteration=iteration,
+                    artifact_store=self.artifact_store,
                 )
                 logger.info(f"[{self.name}] response: {response}")
                 # Early exit: direct answer — stream it token-by-token
@@ -903,6 +943,7 @@ class Agent(AgentMeta):
                         mcp_server_name=self.mcp_server_name,
                         previous_prompt_tool=current_prompt_tool,
                         iteration=iteration,
+                        artifact_store=self.artifact_store,
                     )
                 )
 
@@ -944,6 +985,7 @@ class Agent(AgentMeta):
     async def astream(
         self,
         query: str,
+        *args,
         is_save_memory: bool = False,
         user_id: str = "unknown_user",
         max_iterations: int = 10,
@@ -1025,6 +1067,7 @@ class Agent(AgentMeta):
                     instruction=self.instruction,
                     history=self.in_conversation_history,
                     iteration=iteration,
+                    artifact_store=self.artifact_store,
                 )
 
                 logger.info(f"[{self.name}] Response from LLM: {response}")
@@ -1078,6 +1121,7 @@ class Agent(AgentMeta):
                         mcp_server_name=self.mcp_server_name,
                         previous_prompt_tool=current_prompt_tool,
                         iteration=iteration,
+                        artifact_store=self.artifact_store,
                     )
                 )
 
