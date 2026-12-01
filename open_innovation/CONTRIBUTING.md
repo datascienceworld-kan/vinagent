@@ -64,7 +64,7 @@ Chúng tôi đặc biệt khuyến khích những ý tưởng có tính đổi m
 Vinagent cung cấp các thành phần cơ bản để xây dựng và điều phối hệ thống Multi-Agent:
 
 | Thành phần | Mô tả |
-|||
+|---|---|
 | Static Workflow | Mô hình hóa và điều phối các bước thực thi |
 | Agent Node | Xây dựng các Agent chuyên biệt |
 | Sharing Memory | Chia sẻ bộ nhớ và ngữ cảnh giữa các Agent |
