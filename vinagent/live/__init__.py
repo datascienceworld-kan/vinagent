@@ -22,6 +22,12 @@ from vinagent.live.routing import (
 )
 from vinagent.live.session import LiveSession
 from vinagent.live.state import RoomStatus, SessionStatus, TransportType
+from vinagent.live.store import (
+    ConversationStore,
+    InMemoryConversationStore,
+    JsonlConversationStore,
+    history_from_events,
+)
 
 __all__ = [
     "LiveChatRoom",
@@ -53,4 +59,8 @@ __all__ = [
     "RoomStatus",
     "SessionStatus",
     "TransportType",
+    "ConversationStore",
+    "InMemoryConversationStore",
+    "JsonlConversationStore",
+    "history_from_events",
 ]

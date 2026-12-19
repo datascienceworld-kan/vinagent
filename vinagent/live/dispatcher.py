@@ -7,9 +7,12 @@ to clients.
 from __future__ import annotations
 
 import asyncio
-from typing import Iterable, List, Optional
+import logging
+from typing import Callable, Iterable, List, Optional
 
 from vinagent.live.events import LiveEvent, LiveEventType
+
+logger = logging.getLogger(__name__)
 
 _CLOSED = object()
 
@@ -19,21 +22,48 @@ class Subscription:
 
     Iteration ends after ``close()`` (or when the dispatcher closes), once the
     events already queued have been delivered.
+
+    With ``max_queue`` set, a subscriber that falls more than ``max_queue``
+    events behind is dropped: its pending events are discarded, iteration
+    ends, ``overflowed`` is True and ``on_overflow`` is called. Transports
+    use it to disconnect slow clients (closing the connection also unblocks
+    a send stuck on a client that stopped reading).
     """
 
     def __init__(
         self,
         dispatcher: "EventDispatcher",
         types: Optional[Iterable[LiveEventType]] = None,
+        max_queue: Optional[int] = None,
+        on_overflow: Optional[Callable[[], None]] = None,
     ):
         self._dispatcher = dispatcher
+        self.on_overflow = on_overflow
         self._queue: asyncio.Queue = asyncio.Queue()
         self.types = frozenset(types) if types else None
+        self.max_queue = max_queue
         self.closed = False
+        self.overflowed = False
 
     def _offer(self, event: LiveEvent) -> None:
-        if not self.closed and (self.types is None or event.type in self.types):
-            self._queue.put_nowait(event)
+        if self.closed or (self.types is not None and event.type not in self.types):
+            return
+        if self.max_queue is not None and self._queue.qsize() >= self.max_queue:
+            self.overflowed = True
+            while not self._queue.empty():
+                self._queue.get_nowait()
+            self.close()
+            if self.on_overflow is not None:
+                try:
+                    self.on_overflow()
+                except Exception:
+                    logger.exception("on_overflow callback failed")
+            return
+        self._queue.put_nowait(event)
+
+    @property
+    def pending(self) -> int:
+        return self._queue.qsize()
 
     def close(self) -> None:
         if self.closed:
@@ -56,8 +86,7 @@ class Subscription:
 class EventDispatcher:
     """Fans every published event out to all open subscriptions.
 
-    Queues are unbounded: a subscriber that stops reading keeps its events in
-    memory until it closes its subscription.
+    Queues are unbounded unless a subscription sets ``max_queue``.
     """
 
     def __init__(self) -> None:
@@ -65,9 +94,12 @@ class EventDispatcher:
         self.closed = False
 
     def subscribe(
-        self, types: Optional[Iterable[LiveEventType]] = None
+        self,
+        types: Optional[Iterable[LiveEventType]] = None,
+        max_queue: Optional[int] = None,
+        on_overflow: Optional[Callable[[], None]] = None,
     ) -> Subscription:
-        sub = Subscription(self, types)
+        sub = Subscription(self, types, max_queue=max_queue, on_overflow=on_overflow)
         if self.closed:
             sub.close()
         else:

@@ -7,7 +7,9 @@ For each input event the orchestrator
 2. asks its RoutingStrategy which of them answer;
 3. adds chosen agents that are not yet in the session (activation);
 4. runs their turns, applying the BusyPolicy when an agent is still busy
-   with an earlier turn of the same session.
+   with an earlier turn of the same session;
+5. with ``max_handoffs > 0``, forwards a reply that @mentions other agents
+   to them (agent-to-agent collaboration), up to ``max_handoffs`` hops.
 
 It does not plan multi-step tasks; for that, wrap a DynamicCrew as an agent.
 """
@@ -22,7 +24,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Set, Tuple
 from vinagent.live.events import SYSTEM_SENDER, LiveEvent, LiveEventType, Modality
 from vinagent.live.participant import Participant, ParticipantType
 from vinagent.live.registry import AgentCard
-from vinagent.live.routing import RoutingStrategy, default_strategy
+from vinagent.live.routing import MentionRouter, RoutingStrategy, default_strategy
 
 if TYPE_CHECKING:
     from vinagent.live.room import LiveChatRoom
@@ -50,6 +52,21 @@ class FanOut(str, Enum):
 
 
 class Orchestrator:
+    """Routes the input events of a room's sessions to its agents.
+
+    Args:
+        room: The room whose sessions and registry are used.
+        strategy: Chooses the answering agents; see :mod:`routing`.
+        busy_policy: What to do when a chosen agent is still busy.
+        fan_out: How several chosen agents answer one event.
+        auto_activate: Let registered agents join a session when chosen.
+        max_handoffs: How many agent-to-agent hops one user message may
+            trigger. A finished reply that @mentions another agent of the
+            room is forwarded to it as a TEXT_INPUT whose metadata carries
+            ``handoff_from``, ``handoff_depth`` and ``parent_turn_id``.
+            0 (default) disables handoffs.
+    """
+
     def __init__(
         self,
         room: "LiveChatRoom",
@@ -57,12 +74,15 @@ class Orchestrator:
         busy_policy: BusyPolicy = BusyPolicy.QUEUE,
         fan_out: FanOut = FanOut.SEQUENTIAL,
         auto_activate: bool = True,
+        max_handoffs: int = 0,
     ):
         self.room = room
         self.strategy = strategy or default_strategy()
         self.busy_policy = BusyPolicy(busy_policy)
         self.fan_out = FanOut(fan_out)
         self.auto_activate = auto_activate
+        self.max_handoffs = max_handoffs
+        self._mentions = MentionRouter()
         # (session_id, agent_id) -> lock serializing turns (QUEUE/INTERRUPT)
         self._locks: Dict[Tuple[str, str], asyncio.Lock] = {}
         self._users: Dict[Tuple[str, str], int] = {}
@@ -75,9 +95,15 @@ class Orchestrator:
     async def handle(self, event: LiveEvent) -> List[LiveEvent]:
         """Route one input event and return every event the agents produced.
 
-        When no agent can answer, an ERROR event is published to the session
-        and returned instead.
+        Events of handoffs it triggered follow, including the forwarded
+        TEXT_INPUT events. When no agent can answer, an ERROR event is
+        published to the session and returned instead.
         """
+        return await self._handle(event, depth=0, targets=None)
+
+    async def _handle(
+        self, event: LiveEvent, depth: int, targets: Optional[List[str]]
+    ) -> List[LiveEvent]:
         session = self.room.get_session(event.session_id)
         modality = INPUT_MODALITIES.get(event.type)
         if modality is None:
@@ -87,9 +113,12 @@ class Orchestrator:
             event.turn_id = uuid.uuid4().hex
 
         candidates = self.candidates(session, modality)
-        chosen = (
-            await self.strategy.select(event, session, candidates) if candidates else []
-        )
+        if targets is not None:
+            chosen = list(targets)
+        elif candidates:
+            chosen = await self.strategy.select(event, session, candidates)
+        else:
+            chosen = []
         known = {card.agent_id for card in candidates}
         chosen = list(dict.fromkeys(a for a in chosen if a in known))
         if not chosen:
@@ -104,17 +133,59 @@ class Orchestrator:
 
         agents = [await self._activate(session, agent_id) for agent_id in chosen]
         session.publish(event)
-        self.strategy.on_routed(session, chosen)
+        if targets is None:
+            self.strategy.on_routed(session, chosen)
 
         if self.fan_out == FanOut.PARALLEL and len(agents) > 1:
             results = await asyncio.gather(
                 *(self._run(session, agent, event) for agent in agents)
             )
-            return [out for outputs in results for out in outputs]
-        outputs: List[LiveEvent] = []
-        for agent in agents:
-            outputs += await self._run(session, agent, event)
+            outputs = [out for result in results for out in result]
+        else:
+            outputs = []
+            for agent in agents:
+                outputs += await self._run(session, agent, event)
+
+        if depth < self.max_handoffs:
+            outputs += await self._handoffs(session, event, outputs, depth)
         return outputs
+
+    async def _handoffs(
+        self,
+        session: "LiveSession",
+        event: LiveEvent,
+        outputs: List[LiveEvent],
+        depth: int,
+    ) -> List[LiveEvent]:
+        """Forward replies that @mention other agents to those agents."""
+        produced: List[LiveEvent] = []
+        for reply in [o for o in outputs if o.type == LiveEventType.TEXT_DONE]:
+            if not session.is_active or not isinstance(reply.content, str):
+                break
+            others = [
+                card
+                for card in self.candidates(session, Modality.TEXT)
+                if card.agent_id != reply.sender_id
+            ]
+            targets = await self._mentions.select(reply, session, others)
+            if not targets or reply.sender_id not in session.participants:
+                continue
+            handoff = LiveEvent(
+                type=LiveEventType.TEXT_INPUT,
+                session_id=session.session_id,
+                room_id=session.room_id,
+                sender_id=reply.sender_id,
+                content=reply.content,
+                metadata={
+                    "handoff_from": reply.sender_id,
+                    "handoff_to": targets,
+                    "handoff_depth": depth + 1,
+                    "parent_turn_id": event.turn_id,
+                },
+            )
+            produced.append(handoff)
+            produced += await self._handle(handoff, depth + 1, targets)
+        return produced
 
     def candidates(self, session: "LiveSession", modality: Modality) -> List[AgentCard]:
         """Agents able to answer ``modality`` in ``session``, best first."""
