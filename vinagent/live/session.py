@@ -8,6 +8,7 @@ adapters, not by the session.
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 import uuid
 from collections import deque
@@ -26,7 +27,10 @@ from vinagent.live.dispatcher import EventDispatcher, Subscription
 from vinagent.live.events import SYSTEM_SENDER, LiveEvent, LiveEventType
 from vinagent.live.participant import Participant, ParticipantType
 from vinagent.live.state import SessionStatus, TransportType
+from vinagent.live.store import ConversationStore, history_from_events
 from vinagent.memory.history import InConversationHistory
+
+logger = logging.getLogger(__name__)
 
 # Streaming fragments are published but not kept in the transcript; the
 # matching TEXT_DONE carries the full text.
@@ -54,6 +58,7 @@ class LiveSession:
         max_history: int = 10,
         transcript_limit: int = 1000,
         on_end: Optional[Callable[["LiveSession"], None]] = None,
+        store: Optional[ConversationStore] = None,
     ):
         self.session_id = session_id or uuid.uuid4().hex
         self.room_id = room_id
@@ -66,9 +71,12 @@ class LiveSession:
         self.participants: Dict[str, Participant] = {}
         # Conversation history handed to agent participants. Shared by every
         # agent of this session; per-session unless the room passes its own.
+        self._owns_history = history is None
         self.history = history or InConversationHistory(
             messages=[], max_length=max_history
         )
+        self.store = store
+        self.resumed = False
         self.transcript: Deque[LiveEvent] = deque(maxlen=transcript_limit)
         self.dispatcher = EventDispatcher()
         self.max_participants = max_participants
@@ -82,12 +90,36 @@ class LiveSession:
     # ------------------------------------------------------------------
     # Lifecycle
     # ------------------------------------------------------------------
+    def restore(self, events: Iterable[LiveEvent]) -> int:
+        """Load earlier events of this session (e.g. from a store) before start.
+
+        Fills the transcript and, when the session owns its history, rebuilds
+        the agents' conversation history. Returns the number of events.
+        """
+        if self.status != SessionStatus.CREATED:
+            raise RuntimeError("restore() must be called before start()")
+        events = [e for e in events if e.session_id == self.session_id]
+        self.transcript.extend(events)
+        if self._owns_history:
+            history_from_events(events, history=self.history)
+        self.resumed = bool(events)
+        return len(events)
+
     async def start(self, participants: Iterable[Participant] = ()) -> None:
         if self.status != SessionStatus.CREATED:
             raise RuntimeError(f"Session {self.session_id} was already started")
         self.status = SessionStatus.ACTIVE
         self.started_at = time.time()
-        self.publish(self._system_event(LiveEventType.SESSION_STARTED))
+        self.publish(
+            self._system_event(
+                LiveEventType.SESSION_STARTED,
+                {
+                    "owner_id": self.owner_id,
+                    "transport_type": self.transport_type.value,
+                    "resumed": self.resumed,
+                },
+            )
+        )
         for participant in participants:
             await self.add_participant(participant)
 
@@ -200,10 +232,19 @@ class LiveSession:
     # Events
     # ------------------------------------------------------------------
     def subscribe(
-        self, types: Optional[Iterable[LiveEventType]] = None
+        self,
+        types: Optional[Iterable[LiveEventType]] = None,
+        max_queue: Optional[int] = None,
+        on_overflow: Optional[Callable[[], None]] = None,
     ) -> Subscription:
-        """Receive every event published from now on (optionally filtered)."""
-        return self.dispatcher.subscribe(types)
+        """Receive every event published from now on (optionally filtered).
+
+        ``max_queue`` bounds how far the subscriber may fall behind before it
+        is dropped, calling ``on_overflow`` (see :class:`Subscription`).
+        """
+        return self.dispatcher.subscribe(
+            types, max_queue=max_queue, on_overflow=on_overflow
+        )
 
     def publish(self, event: LiveEvent) -> None:
         if event.session_id != self.session_id:
@@ -215,6 +256,15 @@ class LiveSession:
             event.room_id = self.room_id
         if event.type not in _NOT_IN_TRANSCRIPT:
             self.transcript.append(event)
+            if self.store is not None:
+                try:
+                    self.store.append(event)
+                except Exception:
+                    logger.exception(
+                        "Failed to store event %s of session %s",
+                        event.event_id,
+                        self.session_id,
+                    )
         self.dispatcher.publish(event)
 
     async def dispatch(

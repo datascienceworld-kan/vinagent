@@ -21,11 +21,12 @@ from typing import (
     Union,
 )
 
-from vinagent.live.events import LiveEvent
+from vinagent.live.events import LiveEvent, LiveEventType
 from vinagent.live.participant import Participant, ParticipantType
 from vinagent.live.registry import AgentRegistry
 from vinagent.live.session import LiveSession
 from vinagent.live.state import RoomStatus, TransportType
+from vinagent.live.store import ConversationStore
 from vinagent.memory.history import InConversationHistory
 
 if TYPE_CHECKING:
@@ -49,6 +50,8 @@ class LiveChatRoom:
             other's conversation.
         max_history: Length of the conversation history kept per session (or
             for the room when shared).
+        store: Persists the transcript of every session so sessions can be
+            resumed with ``create_session(session_id=..., resume=True)``.
         orchestrator: Decides which agent answers events passed to
             :meth:`send`. Defaults to an :class:`Orchestrator` with its
             default routing, created on first use.
@@ -63,6 +66,7 @@ class LiveChatRoom:
         max_participants_per_session: Optional[int] = None,
         share_history_across_sessions: bool = False,
         max_history: int = 20,
+        store: Optional[ConversationStore] = None,
         orchestrator: Optional["Orchestrator"] = None,
     ):
         self.room_id = room_id or uuid.uuid4().hex
@@ -82,6 +86,7 @@ class LiveChatRoom:
         self.registry = AgentRegistry()
         self.sessions: Dict[str, LiveSession] = {}
         self._orchestrator = orchestrator
+        self.store = store
 
     # ------------------------------------------------------------------
     # Agents
@@ -146,21 +151,28 @@ class LiveChatRoom:
         transport_type: TransportType = TransportType.IN_PROCESS,
         metadata: Optional[Dict[str, Any]] = None,
         session_id: Optional[str] = None,
+        resume: bool = False,
     ) -> LiveSession:
         """Start a session with a user and some registered agents.
 
         ``agents`` takes agent ids or registered agent objects; when omitted
         every registered agent joins.
+
+        With ``resume=True`` and a ``store``, an earlier session with this
+        ``session_id`` is continued: its transcript and history are restored.
+        Only the user who started it may resume it, and only in this room.
         """
         self._require_open()
         if session_id is not None and session_id in self.sessions:
             raise ValueError(f"Session {session_id!r} already exists")
+        owner_id = user.participant_id if user is not None else "unknown_user"
+        previous = self._previous_events(session_id, owner_id, resume)
         members: List[Participant] = [user] if user is not None else []
         members += self._resolve_agents(agents)
 
         session = LiveSession(
             room_id=self.room_id,
-            owner_id=user.participant_id if user is not None else "unknown_user",
+            owner_id=owner_id,
             transport_type=transport_type,
             history=self.history,
             session_id=session_id,
@@ -169,7 +181,10 @@ class LiveChatRoom:
             max_participants=self.max_participants_per_session,
             max_history=self.max_history,
             on_end=self._forget_session,
+            store=self.store,
         )
+        if previous:
+            session.restore(previous)
         self.sessions[session.session_id] = session
         try:
             await session.start(members)
@@ -234,6 +249,35 @@ class LiveChatRoom:
                 raise ValueError(f"Agent {agent_id!r} is not registered")
             resolved.append(registered)
         return resolved
+
+    def _previous_events(
+        self, session_id: Optional[str], owner_id: str, resume: bool
+    ) -> List[LiveEvent]:
+        if session_id is None or self.store is None:
+            return []
+        events = self.store.load(session_id)
+        if not events:
+            return []
+        if not resume:
+            raise ValueError(
+                f"Session {session_id!r} already has a stored conversation; "
+                "pass resume=True to continue it"
+            )
+        if any(e.room_id not in (None, self.room_id) for e in events):
+            raise PermissionError(f"Session {session_id!r} belongs to another room")
+        started = next(
+            (e for e in events if e.type == LiveEventType.SESSION_STARTED), None
+        )
+        stored_owner = (
+            started.content.get("owner_id")
+            if started is not None and isinstance(started.content, dict)
+            else None
+        )
+        if stored_owner != owner_id:
+            raise PermissionError(
+                f"Session {session_id!r} can only be resumed by its owner"
+            )
+        return events
 
     def _check_access(self, participant: Participant) -> bool:
         if participant.participant_type == ParticipantType.AGENT:
