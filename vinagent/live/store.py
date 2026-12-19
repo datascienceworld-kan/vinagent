@@ -131,7 +131,8 @@ def history_from_events(
 ) -> InConversationHistory:
     """Rebuild an agent conversation history from recorded events.
 
-    User inputs become HumanMessages and finished agent replies AIMessages.
+    User inputs (typed or transcribed speech) become HumanMessages and
+    finished agent replies AIMessages.
     Agent-to-agent handoff inputs are skipped: the reply they repeat is
     already in the history.
     """
@@ -139,7 +140,9 @@ def history_from_events(
     for event in events:
         if not isinstance(event.content, str):
             continue
-        if event.type == LiveEventType.TEXT_INPUT:
+        if event.type == LiveEventType.TRANSCRIPT:
+            history.add_message(HumanMessage(content=event.content))
+        elif event.type == LiveEventType.TEXT_INPUT:
             if event.metadata.get("handoff_from"):
                 continue
             history.add_message(HumanMessage(content=event.content))
