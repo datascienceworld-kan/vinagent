@@ -182,6 +182,8 @@ class LiveWebSocketHandler:
     # ------------------------------------------------------------------
     async def _pump(self, conn, lock, subscription) -> None:
         async for event in subscription:
+            if event.type == LiveEventType.AUDIO_DELTA:
+                continue  # binary audio needs an audio transport (WebRTC)
             await self._send(conn, lock, encode_event(event))
 
     async def _receive(self, conn, lock, session, user) -> str:

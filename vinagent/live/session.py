@@ -35,6 +35,9 @@ logger = logging.getLogger(__name__)
 # Streaming fragments are published but not kept in the transcript; the
 # matching TEXT_DONE carries the full text.
 _NOT_IN_TRANSCRIPT = frozenset({LiveEventType.TEXT_DELTA, LiveEventType.AUDIO_DELTA})
+# Audio chunks are published but not returned by dispatch(): a long voice
+# call would otherwise keep all of its audio in memory.
+_NOT_COLLECTED = frozenset({LiveEventType.AUDIO_DELTA})
 
 
 class LiveSession:
@@ -275,7 +278,7 @@ class LiveSession:
         The input (unless ``publish_input`` is False, e.g. when the caller
         already published it before sending it to several agents) and every
         event the agent produces are published to the session. Returns the
-        agent's events once its turn is over.
+        agent's events (except audio chunks) once its turn is over.
         """
         self._require_active()
         self.check_sender(event)
@@ -294,7 +297,8 @@ class LiveSession:
             async with aclosing(target.process(event)) as stream:
                 async for out in stream:
                     self.publish(out)
-                    outputs.append(out)
+                    if out.type not in _NOT_COLLECTED:
+                        outputs.append(out)
         finally:
             del self._inflight[done]
             done.set()
