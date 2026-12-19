@@ -23,6 +23,13 @@ class LiveEventType(str, Enum):
     TOOL_RESULT = "tool.result"
     TURN_CANCELLED = "turn.cancelled"
     ERROR = "error"
+    SESSION_STARTED = "session.started"
+    SESSION_ENDED = "session.ended"
+    PARTICIPANT_JOINED = "participant.joined"
+    PARTICIPANT_LEFT = "participant.left"
+
+
+SYSTEM_SENDER = "system"
 
 
 @dataclass
