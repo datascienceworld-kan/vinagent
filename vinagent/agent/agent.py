@@ -868,6 +868,35 @@ class Agent(AgentMeta, Serializer):
                 yield result
                 return
 
+            # --- No tools: skip Step 1 and stream the answer directly ---
+            iteration = 1  # referenced by the error handler below
+            if not self.tools_manager.load_tools():
+                logger.info(
+                    f"[{self.name}] No tools registered. Streaming direct answer."
+                )
+                answer_text = ""
+                for kind, payload in self.stream_invoke_executor._direct_answer_stream(
+                    max_history=max_history,
+                    user_id=user_id,
+                    message=query,
+                    memory=self.memory,
+                    skills=self.skills,
+                    description=self.description,
+                    instruction=self.instruction,
+                    history=self.in_conversation_history,
+                ):
+                    if kind == "delta":
+                        yield AIMessageChunk(content=payload)
+                    else:
+                        answer_text = payload
+                self.guardrail_executor.check_output_guardrail(answer_text)
+                self.in_conversation_history.add_message(
+                    AIMessage(content=answer_text, iteration_id=1), iteration_id=1
+                )
+                if self.memory and is_save_memory:
+                    self.save_memory(message=answer_text, user_id=self._user_id)
+                return
+
             # --- Tool calling loop ---
             current_query = query
             tool_message = None
@@ -877,8 +906,14 @@ class Agent(AgentMeta, Serializer):
                     f"[{self.name}] Streaming tool calling iteration {iteration}/{max_iterations}"
                 )
 
-                # Step 1: Ask LLM (structured output) whether a tool is needed
-                response = self.stream_invoke_executor._step1_llm_define_tool(
+                # Step 1: Ask LLM (structured output) whether a tool is needed.
+                # A direct answer is streamed sentence by sentence while the
+                # LLM is still writing it.
+                response = None
+                for (
+                    kind,
+                    payload,
+                ) in self.stream_invoke_executor._step1_llm_define_tool_stream(
                     max_history=max_history,
                     user_id=user_id,
                     message=current_query,
@@ -890,21 +925,22 @@ class Agent(AgentMeta, Serializer):
                     history=self.in_conversation_history,
                     iteration=iteration,
                     artifact_store=self.artifact_store,
-                )
+                ):
+                    if kind == "delta":
+                        yield AIMessageChunk(content=payload)
+                    else:
+                        response = payload
                 logger.info(f"[{self.name}] response: {response}")
-                # Early exit: direct answer — stream it token-by-token
+                # Early exit: direct answer (already streamed sentence by sentence)
                 if (
                     not getattr(response, "requires_tool", False)
                     and not getattr(response, "fix_bug_command", None)
                     and getattr(response, "answer", None)
                 ):
                     logger.info(
-                        f"[{self.name}] No tool needed. Streaming direct answer (iteration {iteration})."
+                        f"[{self.name}] No tool needed. Streamed direct answer (iteration {iteration})."
                     )
-                    answer_text = response.answer
-                    for chunk in answer_text:
-                        chunk = AIMessageChunk(content=chunk)
-                        yield chunk
+                    answer_text = response.answer  # already yielded in step 1
                     self.guardrail_executor.check_output_guardrail(answer_text)
                     full_chunk = AIMessage(content=answer_text, iteration_id=iteration)
                     self.in_conversation_history.add_message(
@@ -1047,6 +1083,38 @@ class Agent(AgentMeta, Serializer):
                 yield result
                 return
 
+            # --- No tools: skip Step 1 and stream the answer directly ---
+            iteration = 1  # referenced by the error handler below
+            if not self.tools_manager.load_tools():
+                logger.info(
+                    f"[{self.name}] No tools registered. Streaming direct answer."
+                )
+                answer_text = ""
+                async for (
+                    kind,
+                    payload,
+                ) in self.async_stream_invoke_executor._direct_answer_astream(
+                    max_history=max_history,
+                    user_id=user_id,
+                    message=query,
+                    memory=self.memory,
+                    skills=self.skills,
+                    description=self.description,
+                    instruction=self.instruction,
+                    history=self.in_conversation_history,
+                ):
+                    if kind == "delta":
+                        yield AIMessageChunk(content=payload)
+                    else:
+                        answer_text = payload
+                self.guardrail_executor.check_output_guardrail(answer_text)
+                self.in_conversation_history.add_message(
+                    AIMessage(content=answer_text, iteration_id=1), iteration_id=1
+                )
+                if self.memory and is_save_memory:
+                    self.save_memory(message=answer_text, user_id=self._user_id)
+                return
+
             # --- Tool calling loop ---
             current_query = query
             tool_message = None
@@ -1056,7 +1124,13 @@ class Agent(AgentMeta, Serializer):
                     f"[{self.name}] Async streaming tool calling iteration {iteration}/{max_iterations}"
                 )
 
-                response = await self.async_stream_invoke_executor._step1_llm_define_tool_async(
+                # A direct answer is streamed sentence by sentence while the
+                # LLM is still writing it.
+                response = None
+                async for (
+                    kind,
+                    payload,
+                ) in self.async_stream_invoke_executor._step1_llm_define_tool_astream(
                     max_history=max_history,
                     user_id=user_id,
                     message=current_query,
@@ -1068,22 +1142,23 @@ class Agent(AgentMeta, Serializer):
                     history=self.in_conversation_history,
                     iteration=iteration,
                     artifact_store=self.artifact_store,
-                )
+                ):
+                    if kind == "delta":
+                        yield AIMessageChunk(content=payload)
+                    else:
+                        response = payload
 
                 logger.info(f"[{self.name}] Response from LLM: {response}")
-                # Early exit: direct answer — async-stream it token-by-token
+                # Early exit: direct answer (already streamed sentence by sentence)
                 if (
                     not getattr(response, "requires_tool", False)
                     and not getattr(response, "fix_bug_command", None)
                     and getattr(response, "answer", None)
                 ):
                     logger.info(
-                        f"[{self.name}] No tool needed. Async-streaming direct answer (iteration {iteration})."
+                        f"[{self.name}] No tool needed. Async-streamed direct answer (iteration {iteration})."
                     )
-                    answer_text = response.answer
-                    for chunk in answer_text:
-                        chunk = AIMessageChunk(content=chunk)
-                        yield chunk
+                    answer_text = response.answer  # already yielded in step 1
                     self.guardrail_executor.check_output_guardrail(answer_text)
                     full_chunk = AIMessage(content=answer_text, iteration_id=iteration)
                     self.in_conversation_history.add_message(

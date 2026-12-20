@@ -453,6 +453,43 @@ class MessageHandler(PromptHandler):
         _history = history.get_history(max_history=max_history)
         return _history
 
+    def _preprocessing_direct_messages(
+        self,
+        max_history: int = 5,
+        user_id: str = "unknown_user",
+        message: str = "",
+        memory: Memory = None,
+        skills: list = [],
+        description: str = "",
+        instruction: str = "",
+        history: InConversationHistory = None,
+    ) -> list:
+        """Messages for an agent without tools: system prompt plus the plain
+        task, with no tool-calling instructions. Adds them to ``history``."""
+        prompt = self.build_direct_prompt(user_id, message, memory)
+        system = self.system_prompt(skills, description, instruction, iteration=1)
+        history.add_messages(
+            [system, HumanMessage(content=prompt, iteration_id=1)], iteration_id=1
+        )
+        # History persists across turns, so it holds one system message per
+        # turn. Many chat templates only accept a single system message at
+        # the start: send the current one first, then the windowed dialogue.
+        # The agent has no tools here, so keep only plain user/assistant turns
+        # in their real order (_sanitize_history would regroup them by
+        # iteration_id, and every direct turn uses iteration_id 1).
+        dialogue = [
+            m
+            for m in history.get_history()
+            if isinstance(m, HumanMessage)
+            or (isinstance(m, AIMessage) and not m.tool_calls)
+        ]
+        if max_history:
+            dialogue = dialogue[-max_history:]
+        # Start the window on a user turn (strict templates require it).
+        while dialogue and not isinstance(dialogue[0], HumanMessage):
+            dialogue.pop(0)
+        return [system] + dialogue
+
     def _handle_fix_bug_command(
         self,
         fix_cmd: str,

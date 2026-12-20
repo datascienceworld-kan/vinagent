@@ -1,4 +1,4 @@
-from typing import Union, AsyncGenerator, Optional
+from typing import Any, AsyncIterator, Tuple, Union, AsyncGenerator, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage
@@ -20,6 +20,10 @@ from vinagent.memory.history import InConversationHistory
 from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
 from vinagent.register.artifact_store import ArtifactStore
+from vinagent.executor.sentence_stream import (
+    DirectAnswerStreamer,
+    SentenceStreamer,
+)
 
 
 class AsyncStreamInvokeExecutor(
@@ -46,6 +50,10 @@ class AsyncStreamInvokeExecutor(
         self.guardrail_executor = guardrail_executor
         self.seconds_limit = seconds_limit
 
+    # Sentence chunking of streamed direct answers (see sentence_stream.py)
+    answer_chunk_min_chars: int = 2
+    answer_chunk_max_chars: int = 300
+
     # ------------------------------------------------------------------
     # Step 1 — determine tool vs. direct answer (structured output, sync-safe)
     # ------------------------------------------------------------------
@@ -57,10 +65,12 @@ class AsyncStreamInvokeExecutor(
     ) -> AgentResponse:
         """Invoke the LLM with structured output to get an AgentResponse."""
         messages = self._sanitize_history(messages)
-        structured_llm = self.llm.with_structured_output(
-            AgentResponse, method="function_calling"
-        )
         try:
+            # inside try: models without tool calling raise here and use the
+            # plain-call fallback below
+            structured_llm = self.llm.with_structured_output(
+                AgentResponse, method="function_calling"
+            )
             response = await structured_llm.ainvoke(messages)
             if isinstance(response, AgentResponse) and isinstance(
                 response.requires_tool, bool
@@ -107,6 +117,140 @@ class AsyncStreamInvokeExecutor(
         return await self.define_tools_async(
             messages=_history, tools_manager=tools_manager
         )
+
+    async def define_tools_astream(
+        self,
+        messages: list[Union[AIMessage, ToolMessage, HumanMessage]] = [],
+        tools_manager: ToolManager = None,
+    ) -> AsyncIterator[Tuple[str, Any]]:
+        """Streaming variant of :meth:`define_tools_async`.
+
+        Streams the structured AgentResponse and yields ``("delta", text)``
+        for each sentence of a direct answer as soon as the LLM has written
+        it, then ``("final", AgentResponse)``. Concatenated, the deltas equal
+        the final answer. Nothing is yielded as delta for tool calls or for
+        answers that look like JSON.
+
+        If the provider cannot stream structured output, this falls back to
+        :meth:`define_tools_async` and yields the whole answer sentence by
+        sentence once it is complete.
+        """
+        messages = self._sanitize_history(messages)
+        streamer = DirectAnswerStreamer(
+            self.answer_chunk_min_chars, self.answer_chunk_max_chars
+        )
+        response = None
+        try:
+            structured_llm = self.llm.with_structured_output(
+                AgentResponse, method="function_calling"
+            )
+            async for partial in structured_llm.astream(messages):
+                response = partial
+                for chunk in streamer.update(partial):
+                    yield "delta", chunk
+        except Exception:
+            if streamer.emitted:
+                raise
+            logger.info("Structured streaming unavailable; using a single call")
+            response = await self.define_tools_async(
+                messages=messages, tools_manager=tools_manager
+            )
+        else:
+            try:
+                if not (
+                    isinstance(response, AgentResponse)
+                    and isinstance(response.requires_tool, bool)
+                ):
+                    raise ValueError("Invalid response structure")
+                response = self._set_tool_metadata(response, tools_manager)
+            except Exception:
+                if streamer.emitted:
+                    raise
+                # same fallback as define_tools_async, without repeating the
+                # structured call that already ran
+                raw = await self.llm.ainvoke(messages)
+                content = raw.content if hasattr(raw, "content") else str(raw)
+                response = self._parse_agent_response(content, tools_manager)
+        for chunk in streamer.finish(response):
+            yield "delta", chunk
+        yield "final", response
+
+    async def _step1_llm_define_tool_astream(
+        self,
+        max_history: int = 5,
+        user_id: str = "unknown_user",
+        message: str = "",
+        tools_manager: ToolManager = None,
+        memory: Memory = None,
+        skills: list = [],
+        description: str = "",
+        instruction: str = "",
+        history: InConversationHistory = None,
+        iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
+    ) -> AsyncIterator[Tuple[str, Any]]:
+        """Step 1 with the direct answer streamed sentence by sentence."""
+        _history = self._preprocessing_messages(
+            iteration=iteration,
+            max_history=max_history,
+            user_id=user_id,
+            message=message,
+            tools_manager=tools_manager,
+            memory=memory,
+            skills=skills,
+            description=description,
+            instruction=instruction,
+            history=history,
+            artifact_store=artifact_store,
+        )
+        async for item in self.define_tools_astream(
+            messages=_history, tools_manager=tools_manager
+        ):
+            yield item
+
+    # ------------------------------------------------------------------
+    # No tools — skip Step 1 and stream the answer directly
+    # ------------------------------------------------------------------
+    async def _direct_answer_astream(
+        self,
+        max_history: int = 5,
+        user_id: str = "unknown_user",
+        message: str = "",
+        memory: Memory = None,
+        skills: list = [],
+        description: str = "",
+        instruction: str = "",
+        history: InConversationHistory = None,
+    ) -> AsyncIterator[Tuple[str, Any]]:
+        """Answer without the tool-decision step, for agents with no tools.
+
+        Streams the plain LLM reply and yields ``("delta", text)`` for each
+        sentence as soon as it is complete, then ``("final", full_text)``.
+        """
+        messages = self._preprocessing_direct_messages(
+            max_history=max_history,
+            user_id=user_id,
+            message=message,
+            memory=memory,
+            skills=skills,
+            description=description,
+            instruction=instruction,
+            history=history,
+        )
+        chunker = SentenceStreamer(
+            self.answer_chunk_min_chars, self.answer_chunk_max_chars
+        )
+        parts = []
+        async for token in self.llm.astream(messages):
+            text = token.content if isinstance(token.content, str) else ""
+            if not text:
+                continue
+            parts.append(text)
+            for chunk in chunker.feed(text):
+                yield "delta", chunk
+        for chunk in chunker.flush():
+            yield "delta", chunk
+        yield "final", "".join(parts)
 
     # ------------------------------------------------------------------
     # Step 2 — tool execution (no streaming, pure async I/O)

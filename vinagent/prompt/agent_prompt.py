@@ -284,6 +284,19 @@ The `command` value depends on `tool_type`:
 """
         return prompt
 
+    def build_direct_prompt(self, user_id: str, message: str, memory: Memory) -> str:
+        """Prompt for an agent without tools: the task only, no tool-calling
+        instructions (small models otherwise imitate the tool-call template)."""
+        memory_content = ""
+        if memory:
+            memory_content = memory.load_memory_by_user(
+                load_type="string", user_id=user_id
+            )
+        if not memory_content:
+            return message
+        memory_content = memory_content.replace("I ", f"{user_id} ")
+        return f"## Memory about {user_id}\n{memory_content}\n\n## Task\n{message}"
+
     def system_prompt(
         self, skills: list[str], description: str, instruction: str, iteration: int = 1
     ) -> str:

@@ -1,0 +1,4 @@
+# trọng số model tải về (~5 GB)
+models/
+# bản clone F5-TTS-Vietnamese (cài bằng pip install -e)
+F5-TTS-Vietnamese/

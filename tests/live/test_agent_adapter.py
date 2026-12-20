@@ -1,5 +1,4 @@
 import asyncio
-from types import SimpleNamespace
 
 import pytest
 from langchain_core.messages import AIMessage, ToolMessage
@@ -8,7 +7,7 @@ from vinagent.adapters import ChatAgent
 from vinagent.live import LiveEvent, LiveEventType, ParticipantStatus
 from vinagent.memory.history import InConversationHistory
 
-from fakes import FakeAgent, collect
+from fakes import FakeAgent, StructuredStreamModel, collect, with_dummy_tool
 
 
 def text_input(session_id, text, turn_id=None):
@@ -212,28 +211,22 @@ async def test_rejects_unjoined_session_wrong_event_and_duplicate_turn():
 
 
 # ---------------------------------------------------------------------------
-# Integration with the real vinagent Agent (LLM step stubbed, no network)
+# Integration with the real vinagent Agent (streaming fake LLM, no network)
 # ---------------------------------------------------------------------------
 @pytest.fixture
 def real_agent(tmp_path):
-    from langchain_core.language_models.fake_chat_models import FakeListChatModel
-
     from vinagent.agent.agent import Agent
 
-    agent = Agent(
-        name="real",
-        llm=FakeListChatModel(responses=["unused"]),
-        description="test agent",
-        agent_folder=str(tmp_path),
+    llm = StructuredStreamModel(
+        responses=[
+            {"requires_tool": False, "answer": "First answer. It has two sentences."},
+            {"requires_tool": False, "answer": "Second answer!"},
+        ]
     )
-
-    async def fake_step1(*, message, history, **kwargs):
-        return SimpleNamespace(
-            requires_tool=False, fix_bug_command=None, answer=f"Answer to {message}"
-        )
-
-    agent.async_stream_invoke_executor._step1_llm_define_tool_async = fake_step1
-    return agent
+    agent = Agent(
+        name="real", llm=llm, description="test agent", agent_folder=str(tmp_path)
+    )
+    return with_dummy_tool(agent)
 
 
 @pytest.mark.asyncio
@@ -247,14 +240,22 @@ async def test_real_agent_direct_answer_and_isolation(real_agent):
         collect(chat.process(text_input("s2", "q2"))),
     )
 
-    assert e1[-1].type == LiveEventType.TEXT_DONE
-    assert e1[-1].content == "Answer to q1"
-    assert e2[-1].content == "Answer to q2"
-    assert [m.content for m in chat.get_context("s1").history.get_history()] == [
-        "Answer to q1"
+    answers = {e1[-1].content, e2[-1].content}
+    assert e1[-1].type == e2[-1].type == LiveEventType.TEXT_DONE
+    assert answers == {"First answer. It has two sentences.", "Second answer!"}
+    for events in (e1, e2):
+        deltas = [e.content for e in events if e.type == LiveEventType.TEXT_DELTA]
+        assert "".join(deltas) == events[-1].content  # sentence chunks, lossless
+    long_one = e1 if e1[-1].content.startswith("First") else e2
+    assert [e.content for e in long_one if e.type == LiveEventType.TEXT_DELTA] == [
+        "First answer. ",
+        "It has two sentences.",
     ]
-    assert [m.content for m in chat.get_context("s2").history.get_history()] == [
-        "Answer to q2"
-    ]
+    # the real Agent also stores its prompts; each history ends with its own
+    # answer and never contains the other session's
+    h1 = [m.content for m in chat.get_context("s1").history.get_history()]
+    h2 = [m.content for m in chat.get_context("s2").history.get_history()]
+    assert h1[-1] == e1[-1].content and e2[-1].content not in h1
+    assert h2[-1] == e2[-1].content and e1[-1].content not in h2
     assert real_agent.in_conversation_history.get_history() == []
     assert real_agent._user_id == "unknown_user"
