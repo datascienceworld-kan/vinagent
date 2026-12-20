@@ -21,6 +21,14 @@ With its modular tool system, you can easily extend your agent's capabilities by
 
 # 2. Version
 
+* Date 20-12-2026: [Version 0.1.0](https://github.com/datascienceworld-kan/vinagent/releases/tag/v0.1.0) brings Vinagent Live, real-time and voice agents:
+    - Live runtime: `LiveChatRoom`, `LiveSession`, `AgentRegistry` and an `Orchestrator` with routing strategies, busy policies and multi-agent handoffs.
+    - Text communication over WebSocket (FastAPI/Starlette and websockets) with a JSON protocol, reconnection and resumable conversation memory.
+    - Audio pipeline and `VoiceAgent`: VAD, end-of-turn detection, STT/TTS providers and barge-in, so an existing `Agent` can listen and speak.
+    - Answers stream sentence by sentence, so speech starts while the LLM is still writing.
+    - Fully local Hugging Face providers: `HuggingFaceChatModel`, `ElianaSTT` (Vietnamese STT) and `F5TTSVietnamese` (Vietnamese TTS). See the [VoiceAgent guide](https://datascienceworld-kan.github.io/vinagent/voice_agent/vietnamese_voice_agent/).
+    - Agent Skill Evolution: generate and refine new agent skills automatically.
+
 * Date 25-03-2026: [Version 0.0.9](https://github.com/datascienceworld-kan/vinagent/releases/tag/v0.0.9) target at Autonomous Multi-Agent features:
     - You can add multiple agents as a unique Team.
     - Autonomously planning tasks for agents in the team.
