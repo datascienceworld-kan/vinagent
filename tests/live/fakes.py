@@ -7,6 +7,18 @@ from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage
 from vinagent.memory.history import InConversationHistory
 
 
+def lookup_price(item: str) -> str:
+    """Return the price of an item (dummy tool, never called by the tests)."""
+    return "0"
+
+
+def with_dummy_tool(agent):
+    """Give ``agent`` one tool so its stream/astream go through Step 1
+    (an agent without tools skips Step 1 and answers directly)."""
+    agent.tools_manager.register_function_tool(lookup_price)
+    return agent
+
+
 class FakeAgent:
     """Mimics the attributes of vinagent.agent.agent.Agent that the adapter touches."""
 
@@ -46,3 +58,104 @@ class FakeAgent:
 
 async def collect(agen):
     return [ev async for ev in agen]
+
+
+# ---------------------------------------------------------------------------
+# A chat model that streams AgentResponse tool calls, as OpenAI-style
+# providers do, so Agent.stream / Agent.astream run their real code path.
+# ---------------------------------------------------------------------------
+import json
+from typing import Any, List, Optional
+
+from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages.tool import tool_call_chunk
+from langchain_core.outputs import ChatGeneration, ChatGenerationChunk, ChatResult
+
+
+class StructuredStreamModel(BaseChatModel):
+    """Streams ``responses[i]`` (AgentResponse fields) as tool-call argument
+    pieces of ``piece_size`` characters.
+
+    With ``gate`` set, the async stream waits on it before sending the piece
+    that starts at or after ``pause_at`` characters: the LLM is "still
+    generating". ``fail_at`` raises at that offset instead.
+    """
+
+    responses: List[dict]
+    piece_size: int = 6
+    ensure_ascii: bool = False
+    gate: Any = None
+    pause_at: Optional[int] = None
+    fail_at: Optional[int] = None
+    calls: int = 0
+    sent: int = 0
+    finished: bool = False
+
+    model_config = {"arbitrary_types_allowed": True}
+
+    @property
+    def _llm_type(self) -> str:
+        return "structured-stream-fake"
+
+    def bind_tools(self, tools, **kwargs):
+        return self
+
+    def args_text(self, index: Optional[int] = None) -> str:
+        if index is None:
+            index = min(self.calls, len(self.responses) - 1)
+        return json.dumps(self.responses[index], ensure_ascii=self.ensure_ascii)
+
+    def _chunks(self):
+        args = self.args_text()
+        self.calls += 1
+        self.sent = 0
+        self.finished = False
+        for i in range(0, len(args), self.piece_size):
+            yield i, ChatGenerationChunk(
+                message=AIMessageChunk(
+                    content="",
+                    tool_call_chunks=[
+                        tool_call_chunk(
+                            name="AgentResponse" if i == 0 else None,
+                            args=args[i : i + self.piece_size],
+                            id="call-1" if i == 0 else None,
+                            index=0,
+                        )
+                    ],
+                )
+            )
+
+    def _check_fail(self, offset):
+        if self.fail_at is not None and offset >= self.fail_at:
+            raise RuntimeError("connection lost mid-stream")
+
+    async def _astream(self, messages, stop=None, run_manager=None, **kwargs):
+        for offset, chunk in self._chunks():
+            if (
+                self.gate is not None
+                and self.pause_at is not None
+                and offset >= self.pause_at
+            ):
+                await self.gate.wait()
+            self._check_fail(offset)
+            yield chunk
+            self.sent = offset + self.piece_size
+        self.finished = True
+
+    def _stream(self, messages, stop=None, run_manager=None, **kwargs):
+        for offset, chunk in self._chunks():
+            self._check_fail(offset)
+            yield chunk
+            self.sent = offset + self.piece_size
+        self.finished = True
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        index = min(self.calls, len(self.responses) - 1)
+        self.calls += 1
+        message = AIMessage(
+            content="",
+            tool_calls=[
+                {"name": "AgentResponse", "args": self.responses[index], "id": "call-1"}
+            ],
+        )
+        return ChatResult(generations=[ChatGeneration(message=message)])

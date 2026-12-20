@@ -1,4 +1,4 @@
-from typing import Union, List, Optional
+from typing import Any, Iterator, Tuple, Union, List, Optional
 import asyncio
 import uuid
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -21,6 +21,10 @@ from vinagent.memory.memory import Memory
 from vinagent.mcp.client import DistributedMCPClient
 from vinagent.executor.base import StreamInvokeExecutorBase
 from vinagent.register.artifact_store import ArtifactStore
+from vinagent.executor.sentence_stream import (
+    DirectAnswerStreamer,
+    SentenceStreamer,
+)
 
 
 class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandler):
@@ -36,16 +40,22 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
         self.guardrail_executor = guardrail_executor
         self.seconds_limit = seconds_limit
 
+    # Sentence chunking of streamed direct answers (see sentence_stream.py)
+    answer_chunk_min_chars: int = 2
+    answer_chunk_max_chars: int = 300
+
     def define_tools(
         self,
         messages: list[Union[AIMessage, ToolMessage, HumanMessage]] = [],
         tools_manager: ToolManager = None,
     ) -> AgentResponse:
         messages = self._sanitize_history(messages)
-        self.structured_llm = self.llm.with_structured_output(
-            AgentResponse, method="function_calling"
-        )
         try:
+            # inside try: models without tool calling raise here and use the
+            # plain-call fallback below
+            self.structured_llm = self.llm.with_structured_output(
+                AgentResponse, method="function_calling"
+            )
             response = self.structured_llm.invoke(messages)
             # Validate it's a proper AgentResponse, not a mis-packed string
             if isinstance(response, AgentResponse) and isinstance(
@@ -88,6 +98,132 @@ class StreamInvokeExecutor(StreamInvokeExecutorBase, MessageHandler, PromptHandl
             artifact_store=artifact_store,
         )
         return self.define_tools(messages=_history, tools_manager=tools_manager)
+
+    def define_tools_stream(
+        self,
+        messages: list[Union[AIMessage, ToolMessage, HumanMessage]] = [],
+        tools_manager: ToolManager = None,
+    ) -> Iterator[Tuple[str, Any]]:
+        """Streaming variant of :meth:`define_tools`.
+
+        Yields ``("delta", text)`` for each sentence of a direct answer as
+        soon as the LLM has written it, then ``("final", AgentResponse)``.
+        Falls back to :meth:`define_tools` when the provider cannot stream
+        structured output.
+        """
+        messages = self._sanitize_history(messages)
+        streamer = DirectAnswerStreamer(
+            self.answer_chunk_min_chars, self.answer_chunk_max_chars
+        )
+        response = None
+        try:
+            structured_llm = self.llm.with_structured_output(
+                AgentResponse, method="function_calling"
+            )
+            for partial in structured_llm.stream(messages):
+                response = partial
+                for chunk in streamer.update(partial):
+                    yield "delta", chunk
+        except Exception:
+            if streamer.emitted:
+                raise
+            logger.info("Structured streaming unavailable; using a single call")
+            response = self.define_tools(messages=messages, tools_manager=tools_manager)
+        else:
+            try:
+                if not (
+                    isinstance(response, AgentResponse)
+                    and isinstance(response.requires_tool, bool)
+                ):
+                    raise ValueError("Invalid response structure")
+                response = self._set_tool_metadata(response, tools_manager)
+            except Exception:
+                if streamer.emitted:
+                    raise
+                # same fallback as define_tools, without repeating the
+                # structured call that already ran
+                raw = self.llm.invoke(messages)
+                content = raw.content if hasattr(raw, "content") else str(raw)
+                response = self._parse_agent_response(content, tools_manager)
+        for chunk in streamer.finish(response):
+            yield "delta", chunk
+        yield "final", response
+
+    def _step1_llm_define_tool_stream(
+        self,
+        max_history: int = 5,
+        user_id: str = "unknown_user",
+        message: str = "",
+        tools_manager: ToolManager = None,
+        memory: Memory = None,
+        skills: list = [],
+        description: str = "",
+        instruction: str = "",
+        history: InConversationHistory = None,
+        iteration: int = 1,
+        artifact_store: Optional[ArtifactStore] = None,
+    ) -> Iterator[Tuple[str, Any]]:
+        """Step 1 with the direct answer streamed sentence by sentence."""
+        _history = self._preprocessing_messages(
+            iteration=iteration,
+            max_history=max_history,
+            user_id=user_id,
+            message=message,
+            tools_manager=tools_manager,
+            memory=memory,
+            skills=skills,
+            description=description,
+            instruction=instruction,
+            history=history,
+            artifact_store=artifact_store,
+        )
+        yield from self.define_tools_stream(
+            messages=_history, tools_manager=tools_manager
+        )
+
+    # ------------------------------------------------------------------
+    # No tools — skip Step 1 and stream the answer directly
+    # ------------------------------------------------------------------
+    def _direct_answer_stream(
+        self,
+        max_history: int = 5,
+        user_id: str = "unknown_user",
+        message: str = "",
+        memory: Memory = None,
+        skills: list = [],
+        description: str = "",
+        instruction: str = "",
+        history: InConversationHistory = None,
+    ) -> Iterator[Tuple[str, Any]]:
+        """Answer without the tool-decision step, for agents with no tools.
+
+        Streams the plain LLM reply and yields ``("delta", text)`` for each
+        sentence as soon as it is complete, then ``("final", full_text)``.
+        """
+        messages = self._preprocessing_direct_messages(
+            max_history=max_history,
+            user_id=user_id,
+            message=message,
+            memory=memory,
+            skills=skills,
+            description=description,
+            instruction=instruction,
+            history=history,
+        )
+        chunker = SentenceStreamer(
+            self.answer_chunk_min_chars, self.answer_chunk_max_chars
+        )
+        parts = []
+        for token in self.llm.stream(messages):
+            text = token.content if isinstance(token.content, str) else ""
+            if not text:
+                continue
+            parts.append(text)
+            for chunk in chunker.feed(text):
+                yield "delta", chunk
+        for chunk in chunker.flush():
+            yield "delta", chunk
+        yield "final", "".join(parts)
 
     def _step2_tool_invoke(
         self,

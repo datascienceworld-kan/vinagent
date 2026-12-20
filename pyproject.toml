@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "vinagent"
-version = "0.0.9.beta"
+version = "0.1.0.b1"
 description = "This is an AI Agent library"
 authors = ["phamdinhkhanh <phamdinhkhanh.tkt53.neu@gmail.com>"]
 readme = "README.md"
