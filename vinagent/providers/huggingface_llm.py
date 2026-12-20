@@ -64,7 +64,17 @@ def resolve_device(device: Optional[str] = None) -> str:
 
 
 def default_dtype(device: str) -> str:
-    return {"cuda": "bfloat16", "mps": "float16"}.get(device.split(":")[0], "float32")
+    """bfloat16 on CUDA GPUs that support it natively (Ampere or newer), float16
+    on MPS, float32 otherwise (CPU, and older GPUs such as the Colab T4, where
+    bfloat16 is emulated and float16 can overflow)."""
+    kind = device.split(":")[0]
+    if kind == "cuda":
+        import torch
+
+        index = torch.device(device).index or 0
+        major, _ = torch.cuda.get_device_capability(index)
+        return "bfloat16" if major >= 8 else "float32"
+    return {"mps": "float16"}.get(kind, "float32")
 
 
 # ---------------------------------------------------------------------------

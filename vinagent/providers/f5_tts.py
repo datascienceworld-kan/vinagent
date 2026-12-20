@@ -61,6 +61,37 @@ def resample_linear(samples: Any, source_rate: int, target_rate: int) -> Any:
     return np.interp(target, source, samples).astype(np.float32)
 
 
+class _SoundfileTorchaudio:
+    """Stands in for ``torchaudio`` inside ``f5_tts.infer.utils_infer``.
+
+    Recent torchaudio releases read audio files only through ``torchcodec``,
+    whose build must match the installed torch exactly (a common breakage on
+    Google Colab). F5-TTS only reads the reference WAV, so ``load`` uses
+    soundfile instead; everything else (``transforms``...) is torchaudio's.
+    """
+
+    def __init__(self, torchaudio: Any):
+        self._torchaudio = torchaudio
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._torchaudio, name)
+
+    @staticmethod
+    def load(path: Any, *args: Any, **kwargs: Any) -> "tuple[Any, int]":
+        import soundfile as sf
+        import torch
+
+        data, sample_rate = sf.read(str(path), dtype="float32", always_2d=True)
+        return torch.from_numpy(data.T.copy()), int(sample_rate)
+
+
+def _read_ref_audio_with_soundfile() -> None:
+    from f5_tts.infer import utils_infer
+
+    if not isinstance(utils_infer.torchaudio, _SoundfileTorchaudio):
+        utils_infer.torchaudio = _SoundfileTorchaudio(utils_infer.torchaudio)
+
+
 class F5TTSVietnamese(TTSProvider):
     """TTS provider backed by ``f5_tts.api.F5TTS`` with the ViVoice checkpoint.
 
@@ -156,6 +187,7 @@ class F5TTSVietnamese(TTSProvider):
                     "https://github.com/nguyenthienhy/F5-TTS-Vietnamese && "
                     "pip install -e ./F5-TTS-Vietnamese"
                 ) from e
+            _read_ref_audio_with_soundfile()
             ckpt, vocab = self.download()
             options = dict(ckpt_file=ckpt, vocab_file=vocab, device=self.device)
             if self.vocoder_local_path:
