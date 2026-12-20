@@ -764,6 +764,28 @@ An experiment dashboard of Agent will be available on your `jupyter notebook` fo
 
 From version 0.1.0, `VoiceAgent` lets an existing `Agent` listen and speak. It wraps the agent in an `AudioPipeline` (VAD, end-of-turn detection, STT and TTS). The reply is spoken sentence by sentence while the LLM is still writing, and the user can interrupt it (barge-in). The example below runs fully locally with Hugging Face models in Vietnamese. The models download on first use.
 
+```mermaid
+flowchart LR
+    Mic["Microphone<br/>PCM 16 kHz"] -->|AUDIO_INPUT| Room["LiveChatRoom<br/>session + orchestrator"]
+    Room --> VA
+
+    subgraph VA["VoiceAgent"]
+        direction LR
+        subgraph Pipeline["AudioPipeline"]
+            VAD["VAD +<br/>end-of-turn detection"] --> STT["STT<br/>ElianaSTT"]
+            Chunker["Sentence chunker"] --> TTS["TTS<br/>F5TTSVietnamese"]
+        end
+        STT -->|transcript| Agent["Agent<br/>LLM + tools + memory"]
+        Agent -->|streaming text| Chunker
+        VAD -.->|user speaks again: barge-in| Cancel["Cancel current answer"]
+    end
+
+    TTS -->|AUDIO_DELTA| Speaker["Speaker<br/>PCM 24 kHz"]
+    VA -->|"SPEECH_STARTED, TRANSCRIPT,<br/>TEXT_DELTA, TEXT_DONE, AUDIO_DONE"| Sub["session.subscribe()<br/>UI, captions, logs"]
+```
+
+`VoiceAgent` keeps listening while it answers. When a finished utterance is transcribed, it goes to the wrapped `Agent`, and the streaming reply is cut into sentences so speech synthesis starts before the LLM finishes. Every step is published as a `LiveEvent` to the session's subscribers.
+
 ```python
 import asyncio
 from pathlib import Path
