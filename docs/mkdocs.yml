@@ -58,6 +58,8 @@ nav:
       - Institutional Portfolio Management: guides/04_institutional_portfolio_management.md
     - Agent Skill Generator:
       - Auto Generate a new AgentSkill: guides/agentskill_generator.md
+    - VoiceAgent:
+      - Local Vietnamese Voice Agent: voice_agent/vietnamese_voice_agent.md
 
   - Guidelines: 
     - Financial Usercase:
